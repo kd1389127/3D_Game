@@ -4,7 +4,7 @@
 
 namespace
 {
-	// 1マス=8の立方体は、中心から角まで約6.9。余裕を見て7
+	// 1マス=8の立方体は、中心から角まで。余裕を見て7
 	constexpr float kBlockRadius = 7.0f;
 }
 

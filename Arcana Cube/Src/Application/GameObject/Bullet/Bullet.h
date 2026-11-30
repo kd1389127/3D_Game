@@ -11,7 +11,7 @@ public:
 	// onImpact … 着弾した瞬間に呼ばれるコールバック関数
 	//             渡した場合：Bullet自身はブロックを作らず、着弾点(hitPos)と
 	//                         軸方向に丸めた法線(axisNormal)を渡して呼び出し元に処理を任せる
-	//                        (今回はMagicwand::EnterAdjustModeに繋がっている)
+	//                         (今回はMagicwand::EnterAdjustModeに繋がっている)
 	//             nullptrのまま … 従来通りBullet自身がその場でNormalBlockを即生成する(フォールバック)
 	void Init(const Math::Vector3& startPos, const Math::Vector3& targetPos, const Math::Vector3& hitNormal,
 		std::function<void(const Math::Vector3& hitPos, const Math::Vector3& axisNormal)> onImpact = nullptr);
@@ -29,9 +29,9 @@ private:
 	// 着弾時に呼び出すコールバック(Magicwandなど、生成側の処理を注入するための仕組み)
 	std::function<void(const Math::Vector3&, const Math::Vector3&)> m_onImpact = nullptr;
 
-	Math::Vector3 m_startPos = Math::Vector3::Zero;	// 発射位置(途中の位置を求める起点)
-	int m_flightFrame = 0;							// 飛び始めてからの経過フレーム
-	int m_totalFrames = 1;							// 着弾までにかけるフレーム数(Initで距離から決める)
+	Math::Vector3 m_startPos = Math::Vector3::Zero;		// 発射位置(途中の位置を求める起点)
+	int m_flightFrame = 0;								// 飛び始めてからの経過フレーム
+	int m_totalFrames = 1;								// 着弾までにかけるフレーム数(Initで距離から決める)
 
-	static constexpr float m_speed = 3.5f;	// 弾の速さ(距離に関係なく一定)
+	static constexpr float m_speed = 3.5f;				// 弾の速さ(距離に関係なく一定)
 };

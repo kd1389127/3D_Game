@@ -11,7 +11,7 @@ namespace
 	constexpr float kPressHeight = 3.0f;
 	// 作動した時に、踏み板が沈む深さ
 	constexpr float kPressDepth = 0.8f;
-	// 1フレームに沈む・戻る量(0.1なら約8フレームで沈みきる)
+	// 1フレームに沈む・戻る量
 	constexpr float kPressSpeed = 0.1f;
 	// ブロックが乗る高さ(床から台座の縁の上面まで)。見ながら調整する
 	constexpr float kRideHeight = 1.0f;

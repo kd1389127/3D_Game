@@ -17,7 +17,7 @@ namespace
 
 void WeaponBase::Update()
 {
-	// ----- 光のゆらぎ -----
+	// 光のゆらぎ
 	// 時間を進める(m_flickerSpeedが大きいほど速く進む=速く揺れる)
 	m_glowTime += kFrameStep * m_flickerSpeed;
 

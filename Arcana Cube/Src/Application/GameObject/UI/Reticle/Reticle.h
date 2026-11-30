@@ -30,10 +30,10 @@ private:
 
 	void StartShake();
 
-	KdTexture m_texNormal; // 通常時(青)
-	KdTexture m_texDelete; // 削除モード中(赤)
-	KdTexture m_texGrab;   // ギミックブロックを運んでいる、または狙っている時(緑)
-	KdTexture m_texNone;   // 杖を持っていない時
+	KdTexture m_texNormal;			// 通常時(青)
+	KdTexture m_texDelete;			// 削除モード中(赤)
+	KdTexture m_texGrab;			// ギミックブロックを運んでいる、または狙っている時(緑)
+	KdTexture m_texNone;			// 杖を持っていない時
 
 	KdTexture m_texHintGrab;		// Eキーの案内(持ち上げる)
 	KdTexture m_texHintRelease;		// Eキーの案内(置く)

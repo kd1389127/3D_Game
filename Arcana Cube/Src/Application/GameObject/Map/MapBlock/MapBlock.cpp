@@ -51,7 +51,7 @@ void MapBlock::Init(const Math::Vector3& pos, Shape shape, StairDir dir)
 		return;
 	}
 
-	// ---- Full・MagicCancel(見た目が違うだけで、判定は同じ) ----
+	// Full・MagicCancel(見た目が違うだけで、判定は同じ)
 	// 壁用(横の押し出し)
 	DirectX::BoundingBox wallBox;
 	wallBox.Center = DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f);

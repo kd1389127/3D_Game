@@ -21,7 +21,7 @@ void FPSCamera::PostUpdate()
 	// カメラの回転
 	m_mWorld = _targetMat;
 
-	// ----- ADS風のFOV変更処理 -----
+	// ADS風のFOV変更処理
 	// エイム中(Magicwandが狙い中/調整中)なら狭いFOVへ、そうでなければ通常FOVへ、毎フレーム少しずつ近づける
 	bool isAiming = false;
 	if (auto spWand = m_wpMagicwand.lock())

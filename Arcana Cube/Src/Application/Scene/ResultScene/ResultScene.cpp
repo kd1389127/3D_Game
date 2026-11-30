@@ -10,7 +10,7 @@ void ResultScene::Event()
 {
 	s_frame++;
 
-	// 案内が現れる前(90フレーム=約1.5秒)と、クリックされていない時は何もしない
+	// 案内が現れる前(90フレーム)と、クリックされていない時は何もしない
 	// ※ResultTextureの案内が現れる時間(90)と同じ値にしておく
 	if (s_frame < 90 || !Mouse::Instance().IsClick()) { return; }	
 	

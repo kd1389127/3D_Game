@@ -27,7 +27,7 @@ private:
 	static constexpr float kGlowBright = 3.0f;		// 1より大きくして、眩しい白にする
 	std::shared_ptr<KdSquarePolygon> m_spPolygon;
 
-	std::weak_ptr<KdGameObject> m_wpTarget;	// プレイヤー
-	float m_rate = 0.0f;					// 白さの進み具合(0〜1)
-	bool  m_triggered = false;				// もうリザルトへ向かい始めたか
+	std::weak_ptr<KdGameObject> m_wpTarget;			// プレイヤー
+	float m_rate = 0.0f;							// 白さの進み具合(0〜1)
+	bool  m_triggered = false;						// もうリザルトへ向かい始めたか
 };

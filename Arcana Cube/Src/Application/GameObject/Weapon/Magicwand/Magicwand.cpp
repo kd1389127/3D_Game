@@ -177,7 +177,7 @@ void Magicwand::Update()
 			Math::Vector3(kBodyRadius, kBodyHalfHeight, kBodyRadius));
 	}
 
-	// ----- 今フレームのボタン状態と、押した/離した瞬間の判定 -----
+	// 今フレームのボタン状態と、押した/離した瞬間の判定
 	bool rightDownNow = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
 	bool leftDownNow = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
 
@@ -213,9 +213,7 @@ void Magicwand::Update()
 
 	switch (m_state)
 	{
-		// ---------------------------------------------------
 		// 通常状態：右クリックを押した瞬間、エイムモードへ入る
-		// ---------------------------------------------------
 		case WandState::Idle:
 		{
 			if (rightPressed && !isCarrying)
@@ -252,9 +250,7 @@ void Magicwand::Update()
 			break;
 		}
 
-		// ---------------------------------------------------
 		// エイムモード：長押し中、レイを飛ばし続けてプレビューを追従させる
-		// ---------------------------------------------------
 		case WandState::Aiming:
 		{
 			// 固定前：視点で起点を探す。プレビューが出たら、その場所で固定する
@@ -302,7 +298,7 @@ void Magicwand::Update()
 				FireStack(muzzlePos,parentMat);
 			}
 
-			// ----- ホイールで段数変更 -----
+			// ホイールで段数変更
 			int wheelValue = Application::Instance().GetMouseWheelValue();
 
 			if (wheelValue != 0)
@@ -413,11 +409,9 @@ void Magicwand::UpdateSwingAnim()
 
 }
 
-// ===================================================
 // Idle状態での左クリック：エイムなしで即座に1個だけブロックを生成する(簡易射撃)
 // UpdateAimMode/ConfirmStackと同じレイキャストロジックだが、
 // プレビューや段数調整を挟まず、その場で1個だけ生成する点が異なる
-// ===================================================
 void Magicwand::SingleShot(const Math::Vector3& muzzlePos, const Math::Matrix& parentMat)
 {
 	KdCollider::RayInfo rayInfo;
@@ -488,10 +482,8 @@ void Magicwand::EnterAimMode()
 	m_isFixed		= false;
 }
 
-// ===================================================
 // シーン上のオブジェクトからGroundを探し、その壁コライダーを返す
 // (毎回検索するのはやや非効率、着弾時にしか呼ばれないので許容範囲)
-// ===================================================
 std::shared_ptr<Ground> Magicwand::FindGround() const
 {
 	// 前回見つけたものが残っていれば、それを使う(全オブジェクトを探さない)
@@ -510,12 +502,10 @@ std::shared_ptr<Ground> Magicwand::FindGround() const
 	return nullptr;
 }
 
-// ===================================================
 // エイムモード中、毎フレーム呼ばれる入力処理
-// ===================================================
 void Magicwand::UpdateAimMode(const Math::Vector3& muzzlePos, const Math::Matrix& parentMat)
 {
-	// ----- 視線方向にレイを飛ばし、狙っている場所を毎フレーム更新 -----
+	// 視線方向にレイを飛ばし、狙っている場所を毎フレーム更新
 	KdCollider::RayInfo rayInfo;
 	rayInfo.m_pos = muzzlePos;
 	rayInfo.m_dir = parentMat.Backward(); // プレイヤーの前方向
@@ -624,10 +614,8 @@ void Magicwand::UpdateAimMode(const Math::Vector3& muzzlePos, const Math::Matrix
 	}
 }
 
-// ===================================================
 // 毎フレーム呼ばれる：レティクル方向のレイが
 // どのプレビューブロックに当たっているかを判定し、ハイライトを切り替える
-// ===================================================
 bool Magicwand::UpdateHighlight(const Math::Vector3& muzzlePos, const Math::Matrix& parentMat)
 {
 	if (m_previewBlocks.empty())
@@ -693,11 +681,10 @@ bool Magicwand::UpdateHighlight(const Math::Vector3& muzzlePos, const Math::Matr
 	}
 	return true;
 }
-// ===================================================
+
 // 現在の段数(m_stackCount)・方向(m_aimDir)を元に、
 // プレビュー用の半透明ブロックを作り直す
 // (呼ばれるたびに古いプレビューは全部消してから作り直すシンプルな実装)
-// ===================================================
 void Magicwand::RebuildPreview()
 {
 	// 前回分のプレビューをすべて消す
@@ -740,7 +727,7 @@ void Magicwand::FireStack(const Math::Vector3& muzzlePos, const Math::Matrix& pa
 	const Math::Vector3 viewDir = parentMat.Backward();
 	const float maxDist = m_aimRange + BlockGridManager::GridSize * m_maxStackCount;
 
-	// ----- 手前に壁があれば、そこまでしかプレビューに当てない(壁越しに撃たせない) -----
+	// 手前に壁があれば、そこまでしかプレビューに当てない(壁越しに撃たせない)
 	KdCollider::RayInfo rayInfo;
 	rayInfo.m_pos	= muzzlePos;
 	rayInfo.m_dir   = viewDir;
@@ -765,7 +752,7 @@ void Magicwand::FireStack(const Math::Vector3& muzzlePos, const Math::Matrix& pa
 		}
 	}
 
-	// ----- レティクルがプレビューのどれかに当たっているか(一番近い当たりを使う) -----
+	// レティクルがプレビューのどれかに当たっているか(一番近い当たりを使う)
 	const float halfSize = BlockGridManager::GridSize * 0.5f;
 	const Math::Vector3 halfExtent(halfSize, halfSize, halfSize);
 
@@ -837,9 +824,7 @@ void Magicwand::FireStack(const Math::Vector3& muzzlePos, const Math::Matrix& pa
 	StartSwingAnim();
 }
 
-// ===================================================
 // 弾が着弾した瞬間に呼ばれる：実際にブロックを生成する
-// ===================================================
 bool Magicwand::GenerateStackAt(const Math::Vector3& baseCell, const Math::Vector3& dir, int stackCount)
 {
 	auto spGround = FindGround();
@@ -883,9 +868,7 @@ bool Magicwand::GenerateStackAt(const Math::Vector3& baseCell, const Math::Vecto
 	return true;
 }
 
-// ==================================================================
 // キャンセル操作：何も生成せず、プレビューだけ消して通常状態に戻る
-// ==================================================================
 void Magicwand::CancelAim()
 {
 	for (auto& block : m_previewBlocks)

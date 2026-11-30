@@ -36,17 +36,17 @@ private:
 
 	// 操作説明スライド(画面中央。画像1880x1160の縦横比のまま)
 	static constexpr float kSlideW   = 800.0f;
-	static constexpr float kSlideH   = kSlideW * 1160.0f / 1880.0f;	// 約494
+	static constexpr float kSlideH   = kSlideW * 1160.0f / 1880.0f;
 	static constexpr float kDimAlpha = 0.6f;						// 周りのゲーム画面の暗さ
 
-	static constexpr int kOpenDelay = 5;				// 開始から何フレーム待ってスライドを出すか
-	int m_openWait = 0;									// 待ちの残りフレーム
+	static constexpr int kOpenDelay = 5;							// 開始から何フレーム待ってスライドを出すか
+	int m_openWait = 0;												// 待ちの残りフレーム
 	
-	KdTexture m_slideTex[kAllTopicCount][kMaxSlides];	// 項目ごとのスライド画像
-	int m_slideCount[kAllTopicCount] = {};				// 項目ごとの実際の枚数
+	KdTexture m_slideTex[kAllTopicCount][kMaxSlides];				// 項目ごとのスライド画像
+	int m_slideCount[kAllTopicCount] = {};							// 項目ごとの実際の枚数
 
-	int m_topic = 0;									// 今出している項目
-	int m_slideIndex = -1;								// -1=出していない / 0〜=その項目の何枚目を出しているか
+	int m_topic = 0;												// 今出している項目
+	int m_slideIndex = -1;											// -1=出していない / 0〜=その項目の何枚目を出しているか
 
-	bool m_keepMouseOnClose = false;					// 閉じる時にマウスを固定しないか
+	bool m_keepMouseOnClose = false;								// 閉じる時にマウスを固定しないか
 };

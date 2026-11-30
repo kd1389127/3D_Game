@@ -26,7 +26,7 @@ private:
 	std::weak_ptr<Player> m_wpPlayer;					  // 踏んでいるか調べる
 
 	bool m_isActive = false;
-	float m_pressDepth = 0.0f;  // 今の沈み量(0 = 元の高さ)
+	float m_pressDepth = 0.0f;							  // 今の沈み量(0 = 元の高さ)
 
-	Math::Vector3 m_debugCheckPos = Math::Vector3::Zero; //判定位置保持用
+	Math::Vector3 m_debugCheckPos = Math::Vector3::Zero;  //判定位置保持用
 };

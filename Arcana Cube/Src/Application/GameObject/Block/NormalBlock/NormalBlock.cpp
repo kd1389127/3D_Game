@@ -18,14 +18,14 @@ void NormalBlock::Init(const Math::Vector3& pos)
 	{
 		m_pCollider = std::make_unique<KdCollider>();
 
-		// ★壁用(横の押し出し)：これまで通り体に合わせて少し狭め
+		// 壁用(横の押し出し)：これまで通り体に合わせて少し狭め
 		DirectX::BoundingBox wallBox;
 		wallBox.Center = DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f);
 		wallBox.Extents = DirectX::XMFLOAT3(0.5f, 0.5f, 0.5f);
 		m_pCollider->RegisterCollisionShape("BlockWall", wallBox, KdCollider::TypeBump);
 
-		// ★地面用(上に乗る判定)：見た目の端(0.5=グリッド半分)まで、
-		//   境目の隙間対策で気持ち広め(0.51)にしてブロック同士を確実に繋げる
+		// 地面用(上に乗る判定)：見た目の端(0.5=グリッド半分)まで、
+		// 境目の隙間対策で気持ち広め(0.51)にしてブロック同士を確実に繋げる
 		DirectX::BoundingBox groundBox;
 		groundBox.Center = DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f);
 		groundBox.Extents = DirectX::XMFLOAT3(0.51f, 0.51f, 0.51f);
@@ -39,10 +39,8 @@ void NormalBlock::Init(const Math::Vector3& pos)
 	SetScale(8.0f);
 }
 
-// ===================================================
 // 毎フレーム呼ばれる：せり出しアニメーション中だけ座標を更新する
 // (アニメーションしていない間は何もしない)
-// ===================================================
 void NormalBlock::Update()
 {
 	// 体と重なって有効化を待っている間は、出現演出の最中でも毎フレーム確認する
@@ -111,7 +109,7 @@ void NormalBlock::DrawLit()
 {
 	if (!m_spModel) return;
 
-	// ----- ① プレビュー中(見本)なら、半透明の緑で描く -----
+	// ① プレビュー中(見本)なら、半透明の緑で描く
 	if (m_isPreview)
 	{
 		// フレームワーク既存のAlphaブレンドに切り替え
@@ -135,7 +133,7 @@ void NormalBlock::DrawLit()
 	}
 	else if (m_isEmerging || m_isDismissing || m_dissolveProgress > 0.0f)
 	{
-		// ----- ② せり出しアニメーション中なら、ディゾルブで描く -----
+		// ② せり出しアニメーション中なら、ディゾルブで描く
 		float range = 0.08f;							  // 境界のシャープさ(小さいほどくっきり)
 		Math::Vector3 edgeColor = { 0.5f,1.0f,1.0f };	  // 発光色(水色)
 
@@ -144,7 +142,7 @@ void NormalBlock::DrawLit()
 	}
 	else
 	{
-		// ----- ③ 通常描画(確定済み、アニメーション完了後) -----
+		// ③ 通常描画(確定済み、アニメーション完了後)
 		if (m_isDeleteTargeted)
 		{
 			// 削除対象として狙われている間は赤く明滅させる
@@ -162,7 +160,7 @@ void NormalBlock::DrawLit()
 
 void NormalBlock::DrawUnLit()
 {
-	// ----- 狙われている面だけを光らせる枠を重ねて描く -----
+	// 狙われている面だけを光らせる枠を重ねて描く
 	if (m_isFaceHighlighted)
 	{
 		DrawFaceHighlight();
@@ -180,9 +178,7 @@ void NormalBlock::SetCarried(bool isCarried)
 	}
 }
 
-// ===================================================
 // せり出しアニメーションを開始する
-// ===================================================
 void NormalBlock::StartEmerge(int delayFrames, const Math::Vector3& dir)
 {
 	m_isEmerging = true;

@@ -110,7 +110,7 @@ private :
 	bool m_fadeOnly = false;		// 今回のフェードはシーン切り替えなし
 	bool m_blackoutEvent = false;	// 真っ暗になった瞬間に立つフラグ
 
-	static constexpr float kFadeSpeed = 1.0f / 30.0f;	// 約0.5秒(60FPS時)で暗転
+	static constexpr float kFadeSpeed = 1.0f / 30.0f;	// 暗転スピード
 	static constexpr int kHoldFrames = 15;				// 真っ暗で待つフレーム数
 
 private:

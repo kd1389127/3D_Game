@@ -137,7 +137,7 @@ private:
 	// 撮影モード
 	void MovePhotoMode();
 	bool m_isPhotoMode = false;
-	static constexpr float kPhotoMoveSpeed = 1.5f;	// 横に飛ぶ速さ(通常の歩きは0.5)
+	static constexpr float kPhotoMoveSpeed = 1.5f;		// 横に飛ぶ速さ(通常の歩きは0.5)
 	static constexpr float kPhotoVerticalSpeed = 1.0f;	// 上下に動く速さ
 
 };

@@ -79,12 +79,12 @@ private:
 	static constexpr float kHintPosY		= kPosY - kHintGapY;
 	static constexpr float kHintLeft		= kBoxPosX - kBoxHalf;	// ボックスの左端にそろえる
 	static constexpr float kHintAlpha		= 0.75f;				// 少し透かして目立ちすぎないように
-	static constexpr float kHintStep		= 1.0f / 15.0f;			// 出る・消えるの速さ(約0.25秒)
+	static constexpr float kHintStep		= 1.0f / 15.0f;			// 出る・消えるの速さ
 	static constexpr float kShadowOffset	= 2.0f;					// 影をずらす距離
 	static constexpr float kShadowAlpha		= 0.6f;					// 影の濃さ(文字の透明度に掛ける)
-	static constexpr int   kHintIdleFrames  = 120;					// 止まってから出るまで(約1秒)
+	static constexpr int   kHintIdleFrames  = 120;					// 止まってから出るまで
 	static constexpr float kMoveEpsilon		= 0.05f;				// これ以下の動きは「止まっている」扱い
-	static constexpr int   kHoldFrames		= 120;					// 出したあと、動いても出したままにする長さ(約3秒)
+	static constexpr int   kHoldFrames		= 120;					// 出したあと、動いても出したままにする長さ
 
 	// 目標を完了を表すチェック
 	static constexpr float kCheckSize          = 32.0f;	// チェックの大きさ(枠の24より少し大きく、枠からはみ出す)

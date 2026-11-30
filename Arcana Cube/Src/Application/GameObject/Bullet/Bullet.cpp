@@ -50,7 +50,7 @@ void Bullet::Update()
 		}
 		else
 		{
-			// ----- コールバックが無い場合の従来処理(即時生成) -----
+			// コールバックが無い場合の従来処理(即時生成)
 			// 着弾点から法線方向に「ほんの少し(半マス+α)」進めた点を取り、
 			// 当たった面の「外側」のマスをそのまま狙う
 			Math::Vector3 targetCellPos = m_targetPos + axisNormal * (BlockGridManager::GridSize * 0.5f + 0.01f);

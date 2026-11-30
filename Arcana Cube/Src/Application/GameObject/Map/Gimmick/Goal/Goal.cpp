@@ -88,8 +88,8 @@ void Goal::Update()
 			"Goal.efkefc", GetPos() + Math::Vector3(0.0f, kFloorOffsetY, 0.0f), scale);
 	}
 
-	// ----- 光の柱(遠くからゴールの場所が分かる目印) -----
-	// ----- 柱を出す時間の管理 -----
+	// 光の柱(遠くからゴールの場所が分かる目印)
+	// 柱を出す時間の管理
 	const Math::Vector3 targetPos = spTarget->GetPos();
 	const bool isStill = Math::Vector3::Distance(targetPos, m_prevTargetPos) < kStillDist;
 	m_prevTargetPos = targetPos;

@@ -14,15 +14,15 @@ namespace
 	constexpr float kSweepStep      = 2.0f;  // 1回に動かす距離
 	constexpr float kCullMargin     = 16.0f; // MapBlockを近くに絞る時の余裕
 	constexpr float kGrabEffectSize = 6.0f;  // 掴み中エフェクトの大きさ
-	constexpr float kBodyHeight = 10.0f;	 // 頭から足元までの高さ(Player::m_adjustHeightと同じ)
-	constexpr float kBodyRadius = 3.0f;		 // 体の半径
-	constexpr float kBlockHalf = BlockGridManager::GridSize * 0.5f;
+	constexpr float kBodyHeight     = 10.0f; // 頭から足元までの高さ(Player::m_adjustHeightと同じ)
+	constexpr float kBodyRadius     = 3.0f;	 // 体の半径
+	constexpr float kBlockHalf      = BlockGridManager::GridSize * 0.5f;
 
 	using ColliderList = std::vector<KdGameObject*>;
 
 	// 判定の相手(壁・檻・階段など)の一覧を作る。1フレームに1回だけ呼んで、あとは使い回す
 	//  ・自分自身とギミックブロックは入れない(ブロック同士は IsOverlappingFreeBlock で見る)
-	//  ・MapBlockは約650個あるので、動く範囲(from→to)の近くにあるものだけ入れる
+	//  ・MapBlockは大量にあるので、動く範囲(from→to)の近くにあるものだけ入れる
 	ColliderList BuildColliderList(const KdGameObject* self, const Math::Vector3& from, const Math::Vector3& to)
 	{
 		const Math::Vector3 center = (from + to) * 0.5f;				// 動く線の真ん中
@@ -48,7 +48,7 @@ namespace
 	// ブロックの8つの角が、埋まっているマスの中に入っていないかを調べる
 	bool OverlapsGridBlock(const Math::Vector3& pos)
 	{
-		constexpr float inset = BlockGridManager::GridSize * 0.5f - 0.01f; // 角ぎりぎり(3.99)
+		constexpr float inset = BlockGridManager::GridSize * 0.5f - 0.01f;
 
 		for (int sx : { -1, 1 })
 		{
@@ -141,10 +141,8 @@ namespace
 		return result;
 	}
 
-	// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 	// 持っているブロックが、プレイヤー自身に近づきすぎないようにする関数
 	// (ブロックを引き寄せすぎるとプレイヤーにめり込んでしまうのを防ぐ)
-	// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 	void ClampMinDistanceFromPlayer(Math::Vector3& pos, const Math::Vector3& playerPos, const Math::Vector3& fallbackDir)
 	{
 		constexpr float minPlayerDist = BlockGridManager::GridSize; // 最低でも1マス分は離す
@@ -175,7 +173,7 @@ namespace
 
 	// 持っているブロックが、壁・階段・檻などのコライダーにめり込んでいたら押し戻す
 	// グリッドに登録されていないもの(檻・外枠など)や、斜めの階段にも効く最後の安全網
-	Math::Vector3 PushOutFromColliders(Math::Vector3 pos, const ColliderList& colliders)	// 引数を変更
+	Math::Vector3 PushOutFromColliders(Math::Vector3 pos, const ColliderList& colliders)
 	{
 		// 少し小さめの箱で調べる(壁にぴったり接しているだけでは、当たり扱いにしないため)
 		constexpr float half = BlockGridManager::GridSize * 0.5f - 0.05f;
@@ -251,7 +249,7 @@ namespace
 				if (isGimmick && dist < gimmickDist)
 				{
 					gimmickDist = dist;
-					candidate.obj = obj->shared_from_this();	// 生ポインタ→shared_ptrへ
+					candidate.obj = obj->shared_from_this();
 				}
 			}
 		}
@@ -270,12 +268,12 @@ namespace
 BlockGrabber::~BlockGrabber()
 {
 	StopGrabEffect();						// 持ったままゴールに入っても、エフェクトが次のシーンに残らないように
-	if (m_spHoldSe) { m_spHoldSe->Stop(); }	// 掴んだままゴール/Tキーで消えても、音だけ残らないように
+	if (m_spHoldSe) { m_spHoldSe->Stop(); }	// 掴んだままゴールで消えても、音だけ残らないように
 }
 
 void BlockGrabber::Init(float groundHeight)
 {
-	m_groundHeight = groundHeight;		// ブロックが地面に潜らない下限(GetMinY)に使う
+	m_groundHeight = groundHeight;			// ブロックが地面に潜らない下限(GetMinY)に使う
 }
 
 void BlockGrabber::Update(const Math::Vector3& playerPos, const Math::Matrix& playerRotMat)
@@ -321,9 +319,7 @@ void BlockGrabber::ReleaseAndReturn()
 	m_isTargetFar    = false;
 }
 
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 // Eキーで「掴む」「置く」を切り替える処理
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 void BlockGrabber::HandleGrabAndDrop(const Math::Vector3& playerPos, const Math::Matrix& playerRotMat)
 {
 	if (GetAsyncKeyState('E') & 0x8000)
@@ -333,7 +329,7 @@ void BlockGrabber::HandleGrabAndDrop(const Math::Vector3& playerPos, const Math:
 		{
 			m_eKeyFlg = true;
 
-			// ---- すでに何か持っている場合 → 「置く」処理 ----
+			// すでに何か持っている場合 → 「置く」処理
 			// 位置はその場のまま。グリッドには固定せず、離した後はブロック側の重力で落ちる
 			if (m_spCarriedBlock)
 			{
@@ -355,7 +351,7 @@ void BlockGrabber::HandleGrabAndDrop(const Math::Vector3& playerPos, const Math:
 				m_spCarriedBlock = nullptr;
 				StopGrabEffect();
 			}
-			// ---- 何も持っていない場合 → 「掴む」処理 ----
+			// 何も持っていない場合 → 「掴む」処理
 			else
 			{
 				const GrabCandidate candidate = FindGrabCandidate(playerPos, playerRotMat);
@@ -403,11 +399,9 @@ void BlockGrabber::UpdateCarriedPos(const Math::Vector3& playerPos, const Math::
 	m_spCarriedBlock->SetPos(CalcTargetPos(playerPos, playerRotMat));
 }
 
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 // 「今持っているブロックをどこに配置しようとしているか」の目標座標を計算する
 // カメラの向き・保持距離・他のブロックとの重なり・プレイヤーとの最低距離、
 // 全部を考慮した最終的な座標がここで決まる
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const Math::Matrix& playerRotMat) const
 {
 	Math::Vector3 eyePos = playerPos;
@@ -477,14 +471,14 @@ Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const 
 	const float minY = GetMinY();
 	if (targetPos.y < minY) targetPos.y = minY;
 
-	// ---- そこへ安全に動かす ----
+	// 安全に動かす
 	const KdGameObject* self = m_spCarriedBlock.get();
 	const Math::Vector3 oldPos = m_spCarriedBlock->GetPos();
 	const ColliderList colliders = BuildColliderList(self, oldPos, targetPos);	// 以降の判定で使い回す
 
 	targetPos = SlideMove(oldPos, targetPos, self, colliders);
 
-	// ---- 保険 ----
+	// 保険
 	targetPos = PushOutFromColliders(targetPos, colliders);
 	if (targetPos.y < minY) targetPos.y = minY;
 

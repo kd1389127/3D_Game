@@ -33,7 +33,7 @@ void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
 	}
 
 
-	// --- ここからCage::Initの最後に追加 ---
+	// ここからCage::Initの最後に追加
 	// 檻の中のマスにも、魔法ブロックを置かせない
 	// 当たり判定の半分の大きさ(ローカル)：幅0.5×scale.x、厚み0.1×scale.z
 	const float yawRad = DirectX::XMConvertToRadians(yawDeg);

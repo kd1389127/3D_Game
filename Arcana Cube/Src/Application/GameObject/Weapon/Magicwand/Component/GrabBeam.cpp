@@ -13,6 +13,7 @@ namespace
 	constexpr float kStartInset     = 0.0f;		// 石の中心ではなく、石の表面あたりから出す距離
 	constexpr float kEndInset		= BlockGridManager::GridSize * 0.5f;	// ブロックの中心ではなく、面の手前で止める
 	constexpr float kMinVisibleRate = 0.001f;
+	
 	// 太さは「カメラからの距離 × この値」で決める(画面上でだいたい同じ太さに見える)
 	constexpr float kOuterWidthPerDist = 0.03f;		// 外側の光のにじみ
 	constexpr float kCoreWidthPerDist  = 0.008f;	// 中心の芯

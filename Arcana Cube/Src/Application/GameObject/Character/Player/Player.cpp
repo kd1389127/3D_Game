@@ -150,7 +150,7 @@ void Player::Update()
 	// 持っているブロックにプレイヤー自身がめり込んでいないかチェックして押し出す
 	ResolvePushOutFromCarriedBlock();
 
-	// ----- 縦方向(重力・ジャンプ)の移動量計算 -----
+	// 縦方向(重力・ジャンプ)の移動量計算
 	// m_gravityは「下向きの勢い」を表す変数。マイナスならジャンプ中(上昇中)。
 	float verticalMove = -m_gravity; // 上昇中は正の値になる
 	m_gravity += m_gravityPow; // 毎フレーム重力を蓄積(だんだん落下が速くなる)
@@ -238,7 +238,7 @@ void Player::PostUpdate()
 	// 壁にめり込んでいたら押し出す(貫通防止)
 	ResolveWallCollsion();
 
-	// ----- 頭上の空きチェック -----
+	// 頭上の空きチェック
 	// 体の中心と四隅の計5本のレイで、頭上の空きを調べる
 	// 足〜頭の高さ(10)が確保できない所(ブロック1マス=8の隙間)には入れない
 	const KdGameObject* pCarriedBlock = m_upBlockGrabber ? m_upBlockGrabber->GetCarriedBlock() : nullptr;
@@ -280,7 +280,7 @@ void Player::PostUpdate()
 		m_prevHadHeadRoom = !noHeadRoom;
 	}
 
-	// ----- 地面判定(足元にレイを飛ばして高さを合わせる) -----
+	// 地面判定(足元にレイを飛ばして高さを合わせる)
 	KdCollider::RayInfo ray;
 
 	// 段差の許容範囲：これくらいの高さの段差なら、詰まらず登れるようにする
@@ -380,7 +380,7 @@ void Player::PostUpdate()
 		}
 	}
 
-	// ----- 中間地点(部屋の箱)の更新 -----
+	// 中間地点(部屋の箱)の更新
 	// 箱の中にいる間は、落ちた時に戻る場所をその箱のものにする
 	if (m_pCheckpoints)
 	{
@@ -398,7 +398,7 @@ void Player::PostUpdate()
 		}
 	}
 
-	// ----- 奈落判定 -----
+	// 奈落判定
 	// スタート地点のY座標を基準に、そこから大きく下に落ちたらリスポーン
 	constexpr float fallLimitOffset = -50.0f;
 	if (m_pos.y < m_startPos.y + fallLimitOffset)
@@ -407,7 +407,7 @@ void Player::PostUpdate()
 		return;
 	}
 
-	// ----- Map外判定 -----
+	// Map外判定
 	// 外壁を越えてMapの外に出てしまったら、奈落と同じようにスタートへ戻す
 	// (外壁のマス自体は範囲の中なので、1マス分の余裕を持たせれば、壁際を歩いても引っかからない)
 	if (!BlockGridManager::Instance().IsInsideBuildBounds(m_pos, BlockGridManager::GridSize))
@@ -501,11 +501,9 @@ void Player::MovePhotoMode()
 	m_mWorld = GetRotationMatrix() * Math::Matrix::CreateTranslation(m_pos);
 }
 
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 // 壁にめり込んでいる分だけプレイヤーを押し出す処理(貫通防止の本体)
 // プレイヤーを「縦長の箱(BOX)」とみなして、マップの壁メッシュとの重なりを調べ、
 // 重なっている方向と量に応じて押し戻す
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 void Player::ResolveWallCollsion()
 {
 	// プレイヤーの体を表すBOXサイズ
@@ -586,9 +584,7 @@ void Player::ResolveWallCollsion()
 	}
 }
 
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 // ゴールに触れたかどうかを判定し、触れていれば次のステージ(またはリザルト)へ切り替える
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 void Player::CheckGoal()
 {
 	static const float checkRadius = 5.0f;
@@ -637,10 +633,8 @@ void Player::CheckGoal()
 	}
 }
 
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 // 持っているブロックの中に、プレイヤー自身が入り込んでしまっていたら押し出す
 // (視点を下げてブロックを覗き込んだ時などに、体が重なってしまうのを防ぐ)
-// ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
 void Player::ResolvePushOutFromCarriedBlock()
 {
 	if (!m_upBlockGrabber || !m_upBlockGrabber->IsCarrying()) return;
@@ -649,7 +643,7 @@ void Player::ResolvePushOutFromCarriedBlock()
 
 	constexpr float blockHalfSize = BlockGridManager::GridSize * 0.5f; // ブロックの半サイズ(4.0f)
 	constexpr float playerRadius  = 3.0f;	// ResolveWallCollsionのbodyRadiusと同じ値
-	constexpr float jumpReach     = 15.0f;	// ジャンプで届く高さ(約12.5)+余裕
+	constexpr float jumpReach     = 15.0f;	// ジャンプで届く高さ+余裕
 
 	// m_posは頭の高さ(足元は m_adjustHeight だけ下)
 	const float headY = m_pos.y;

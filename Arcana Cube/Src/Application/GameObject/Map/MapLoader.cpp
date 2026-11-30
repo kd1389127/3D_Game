@@ -9,10 +9,8 @@ bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originC
 	const auto& lines = csv.GetLData();
 	if (lines.empty()) return false;
 
-	// ------------------------------------------------------------
 	// ① CSV → m_grid
 	//   「#0」「#1」…の行が新しい層の開始、それ以外が1行ぶんのセル列
-	// ------------------------------------------------------------
 	m_grid.clear();
 
 	for (const auto& line : lines)
@@ -53,10 +51,8 @@ bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originC
 	KdDebugGUI::Instance().AddLog("[MapLoader] layers=%d rows=%d cols=%d\n",
 		(int)m_grid.size(), (int)m_grid[0].size(), (int)m_grid[0][0].size());
 
-	// ------------------------------------------------------------
 	// ② セルごとに生成する
 	//   層0=床。層0の上面がgroundHeightになる
-	// ------------------------------------------------------------
 	constexpr float G = BlockGridManager::GridSize;
 	int spawned = 0, skipped = 0, unknown = 0;
 
@@ -140,9 +136,7 @@ bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originC
 		}
 	}
 
-	// ------------------------------------------------------------
 	// ③ 魔法ブロックを置ける範囲を、CSVの広さに合わせる(Map外には置けない)
-	// ------------------------------------------------------------
 	int maxRows = 0, maxCols = 0;
 	for (const auto& layer : m_grid)
 	{
