@@ -112,13 +112,21 @@ void GimmickBlock::DrawLit()
 	// スイッチの持ち上げ量(m_rideCurrent)と、浮く動きを足して描く
 	const Math::Matrix drawMat = m_mWorld * Math::Matrix::CreateTranslation(0.0f, m_rideCurrent + bobOffset, 0.0f);
 	
+	// 着地点から本体までの高さ(地面にすれすれなら0に近い)
+	const float heightAboveLanding = GetPos().y - m_landingY;
+
+	// 0(消す)～1(通常の濃さ)にする
+	float ghostFade = (heightAboveLanding - kGhostFadeEnd) / kGhostFadeRange;
+	ghostFade = std::clamp(ghostFade, 0.0f, 1.0f);
+
 	// 持っている間、離したら止まる位置に、透けたブロックを出す
-	if (m_isCarried && m_hasLanding)
+	if (m_isCarried && m_hasLanding && ghostFade > 0.0f)
 	{
-		Math::Matrix ghostMat = m_mWorld;
+		// 先に少し縮めてから、いつもの位置・向きにする(縮める基準はブロックの中心)
+		Math::Matrix ghostMat = Math::Matrix::CreateScale(kGhostScale) * m_mWorld;
 		ghostMat.Translation(Math::Vector3(GetPos().x, m_landingY, GetPos().z));	// 高さだけ落ちた先にする
 
-		const Math::Color ghostColor(0.4f, 1.0f, 0.4f, 0.35f);	// 緑(掴みの色)で半透明
+		const Math::Color ghostColor(0.4f, 1.0f, 0.4f, kGhostMaxAlpha * ghostFade);	// 緑で半透明(近いほど薄く)
 		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_spModel, ghostMat, ghostColor);
 	}
 

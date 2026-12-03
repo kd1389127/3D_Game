@@ -587,6 +587,9 @@ void Player::ResolveWallCollsion()
 // ゴールに触れたかどうかを判定し、触れていれば次のステージ(またはリザルト)へ切り替える
 void Player::CheckGoal()
 {
+	// 杖を取るまでは、ゴールに触れても何も起きない
+	if (!m_isGoalEnable) { return; }
+
 	static const float checkRadius = 5.0f;
 
 	// プレイヤーの体の中心あたりに判定用の球を置く

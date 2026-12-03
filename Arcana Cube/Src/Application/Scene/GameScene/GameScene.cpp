@@ -27,9 +27,9 @@
 
 void GameScene::Event()
 {
-	// ======================================================================================
-	// デバックキー
-	// ======================================================================================
+	//// ======================================================================================
+	//// デバックキー
+	//// ======================================================================================
 	if (GetAsyncKeyState('R') & 0x8000)
 	{
 		SceneManager::Instance().RequestChangeScene(SceneManager::SceneType::Result, 0);
@@ -227,18 +227,34 @@ void GameScene::Init()
 	else
 	{
 		// ゴール
-		std::shared_ptr<Goal> goal;
+		std::shared_ptr<Goal> goal;	
 		goal = std::make_shared<Goal>();
 		goal->Init(data.goalPos);
-		// ゴールの周り(3×3マス)には魔法ブロックを置けない(ゴールを自分で塞ぐのを防ぐ)
-		constexpr float kGoalZoneHalf   = BlockGridManager::GridSize * 1.5f;  // 隣のマスまで含める
-		constexpr float kGoalZoneHeight = BlockGridManager::GridSize * 3.0f;  // 頭の上の3マスまで
-		constexpr float kGoalZoneBottom = BlockGridManager::GridSize * 0.5f;  // ゴールの高さのマスも含める
-		BlockGridManager::Instance().AddForbiddenZone(
-			Math::Vector3(data.goalPos.x - kGoalZoneHalf, data.goalPos.y - kGoalZoneBottom, data.goalPos.z - kGoalZoneHalf),
-			Math::Vector3(data.goalPos.x + kGoalZoneHalf, data.goalPos.y + kGoalZoneHeight, data.goalPos.z + kGoalZoneHalf));
 		goal->SetTarget(player);
 		m_objList.push_back(goal);
+	}
+
+	// チュートリアルステージだけ、杖を取った瞬間に杖・魔力ゲージ・ゴールをシーンに加える
+	if (isTutorial)
+	{
+		wandPickup = std::make_shared<WandPickup>();
+		wandPickup->Init(data.wandPickupPos);
+		wandPickup->SetTarget(player);
+		reticle->SetWandPickup(wandPickup);
+
+		player->SetGoalEnabled(false);	// 杖を取るまでゴールできない
+
+		wandPickup->SetOnPickedUp([this, player, magicwand, magicgaugeUI, reticle]()
+			{
+				reticle->SetHasWand(true);
+				player->SetGoalEnabled(true);	// 取った瞬間から、ゴールできる
+
+				// Tabメニューより手前に描かれないよう、Guideの前に入れる
+				const auto guideIt = std::find(m_objList.begin(), m_objList.end(), m_guide);
+				m_objList.insert(guideIt, magicwand);
+				m_objList.insert(guideIt, magicgaugeUI);
+			});
+		m_objList.push_back(wandPickup);
 	}
 
 	// リフト(このステージに設定があれば生成する。なければ何もしない)
