@@ -6,7 +6,7 @@ public:
 	// 項目の数(PauseMenuと同じ数にする)
 	static constexpr int kTopicCount = 3;
 
-	// ヒント(Hキー)の数(StageDateと同じ数にする)
+	// ヒント(Hキー)の数(StageDataと同じ数にする)
 	static constexpr int kHintCount  = 4;
 
 	Guide() {}

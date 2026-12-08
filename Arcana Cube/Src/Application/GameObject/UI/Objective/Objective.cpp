@@ -15,6 +15,8 @@ namespace
 	}
 }
 
+bool Objective::s_isHudVisible = true;	// 最初は出す
+
 void Objective::Init(const std::vector<ObjectiveKind>& items)
 {
 	m_drawType = eDrawTypeUI;
@@ -30,7 +32,13 @@ void Objective::Init(const std::vector<ObjectiveKind>& items)
 		m_text[i] = KdFontManager::Instance().CreateFontTexture(kFontNo, kTexts[i], kAntiAlias);
 	}
 	m_checkTex.Load(kCheckTexPath);
-	m_hintText = KdFontManager::Instance().CreateFontTexture(kFontNo, kHintText, kAntiAlias);
+
+	m_hintText	  = KdFontManager::Instance().CreateFontTexture(kFontNo, kHintText, kAntiAlias);
+	m_hideKeyText = KdFontManager::Instance().CreateFontTexture(kFontNo, kHideKeyText, kAntiAlias);
+	m_showKeyText = KdFontManager::Instance().CreateFontTexture(kFontNo, kShowKeyText, kAntiAlias);
+
+	// 前のステージで消していたら、消したまま始める(イージングで動かさない)
+	if (!s_isHudVisible) { m_objT = 0.0f; }
 }
 
 void Objective::Update()
@@ -83,9 +91,7 @@ void Objective::Update()
 		{
 			Math::Vector3 delta = pos - m_prevPlayerPos;
 			delta.y = 0.0f;
-			const float moved = delta.Length();	// 2回使うので変数にする
-			isMoving = moved > kMoveEpsilon;
-			m_walkDistance += moved;
+			m_walkDistance += delta.Length();
 		}
 
 		m_prevPlayerPos = pos;
@@ -94,25 +100,16 @@ void Objective::Update()
 
 	if (m_walkDistance >= kWalkGoal) { m_achieved[ToIndex(ObjectiveKind::Move)] = true; }
 
-	// 動いたらカウントをリセット、止まっている間は数える
-	if (isMoving) { m_idleFrames = 0; }
-	else { ++m_idleFrames; }
+	// Fキーで、左のガイド(目標とTab：メニュー)の表示/非表示を切り替える(押した瞬間だけ反応)
+	const bool nowToggleKey = (GetAsyncKeyState('F') & 0x8000) != 0;
+	if (nowToggleKey && !m_prevToggleKey)
+	{
+		s_isHudVisible = !s_isHudVisible;
+	}
+	m_prevToggleKey = nowToggleKey;
 
-	// 止まって一定時間たったら出す。出したあとは、動いても数秒は出したままにする
-	// (動きながらだと出たり消えたりして落ち着かないため)
-	const bool isIdle = (m_idleFrames >= kHintIdleFrames);
-	if (isIdle) { m_holdFrames = kHoldFrames; }	// 止まっている間は満タンに保つ
-	else if (m_holdFrames > 0) { --m_holdFrames; }				// 動き出したら減らす
-	const bool isShown = isIdle || m_holdFrames > 0;
-
-	// Tab：メニュー
-	if (isShown) { m_hintT = std::min(m_hintT + kHintStep, 1.0f); }
-	else { m_hintT = std::max(m_hintT - kHintStep, 0.0f); }
-
-	// オブジェクティブは、達成のチェックを見せている間も出し続ける
-	// (歩きながら達成しても、チェックが付く所を見逃さないため)
-	const bool isShowingCheck = (m_phase == Phase::Done || m_phase == Phase::FadeOut);
-	if (isShown || isShowingCheck) { m_objT = std::min(m_objT + kObjStep, 1.0f); }
+	// 動いても消さない(チカチカ防止)。出すか消すかは、キーだけで決める
+	if (s_isHudVisible) { m_objT = std::min(m_objT + kObjStep, 1.0f); }
 	else { m_objT = std::max(m_objT - kObjStep, 0.0f); }
 
 	// すべてのスイッチが同時に起動したら達成(スイッチがないステージでは何もしない)
@@ -182,7 +179,6 @@ void Objective::Update()
 			else
 			{
 				m_phase = Phase::FadeIn;
-				m_holdFrames = kHoldFrames;	// 次の項目は、動いていても数秒は出したままにする
 			}
 		}
 		break;
@@ -194,13 +190,19 @@ void Objective::Update()
 
 void Objective::DrawSprite()
 {
-	// Tab：メニュー(目標が全部終わっても出す)
-	if (m_hintT > 0.0f)
+	
+	// Tab：メニュー(ガイドを消している間は出さない)
+	if (m_objT > 0.0f)
 	{
-		const float alpha = KdEase::OutCubic(m_hintT);
-		const float slideX = -kSlideDist * (1.0f - KdEase::OutBack(m_hintT));	// 左から入る
-		DrawFontText(m_hintText, kHintLeft + slideX, kHintPosY, { 1.0f, 1.0f, 1.0f, kHintAlpha * alpha });
+		const float tabAlpha  = KdEase::OutCubic(m_objT);
+		const float tabSlideX = -kSlideDist * (1.0f - KdEase::OutBack(m_objT));
+		DrawFontText(m_hintText, kHintLeft + tabSlideX, kHintPosY, { 1.0f, 1.0f, 1.0f, kHintAlpha * tabAlpha });
 	}
+
+	// 消す/表示の案内は動かさず出しっぱなしにする
+	std::shared_ptr<KdFontSprite> toggleText = m_hideKeyText;
+	if (!s_isHudVisible)		{ toggleText = m_showKeyText; }
+	DrawFontText(toggleText, kHintLeft, kToggleHintPosY, { 1.0f, 1.0f, 1.0f, kHintAlpha });
 
 	if (m_phase == Phase::Finished) { return; }
 

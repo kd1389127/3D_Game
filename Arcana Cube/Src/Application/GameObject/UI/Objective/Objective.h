@@ -79,12 +79,20 @@ private:
 	static constexpr float kHintPosY		= kPosY - kHintGapY;
 	static constexpr float kHintLeft		= kBoxPosX - kBoxHalf;	// ボックスの左端にそろえる
 	static constexpr float kHintAlpha		= 0.75f;				// 少し透かして目立ちすぎないように
-	static constexpr float kHintStep		= 1.0f / 15.0f;			// 出る・消えるの速さ
 	static constexpr float kShadowOffset	= 2.0f;					// 影をずらす距離
 	static constexpr float kShadowAlpha		= 0.6f;					// 影の濃さ(文字の透明度に掛ける)
-	static constexpr int   kHintIdleFrames  = 120;					// 止まってから出るまで
-	static constexpr float kMoveEpsilon		= 0.05f;				// これ以下の動きは「止まっている」扱い
-	static constexpr int   kHoldFrames		= 120;					// 出したあと、動いても出したままにする長さ
+
+	// 「ガイドを消す/ガイド表示」
+	static constexpr const char* kHideKeyText = "F : ガイドを消す";
+	static constexpr const char* kShowKeyText = "F : ガイドを表示";
+	static constexpr float kToggleHintPosY = kHintPosY - kHintGapY;
+
+	std::shared_ptr<KdFontSprite> m_hideKeyText;
+	std::shared_ptr<KdFontSprite> m_showKeyText;
+
+	// 左のガイドを出すか。ステージを移っても引き継ぐためstaticにする
+	static bool s_isHudVisible;	
+	bool m_prevToggleKey = false;
 
 	// 目標を完了を表すチェック
 	static constexpr float kCheckSize          = 32.0f;	// チェックの大きさ(枠の24より少し大きく、枠からはみ出す)
@@ -102,12 +110,8 @@ private:
 	std::weak_ptr<WandPickup>		   m_wpPickup;
 
 	std::shared_ptr<KdFontSprite> m_hintText;
-	float			m_hintT			 = 1.0f;			// 表示の度合い(0=消えている 1=出ている)
-	int				m_idleFrames	 = kHintIdleFrames;	// 止まっているフレーム数(最初から出すため満タン)
 	Math::Vector3	m_prevPlayerPos;
 	bool			m_hasPrevPos	 = false;			// 1フレーム目は比べる相手がないため
-	int				m_holdFrames = 0;					// 出したままにする残りフレーム
-
 
 	Phase m_phase = Phase::FadeIn;
 	int   m_index = 0;	// 今出している項目の番号

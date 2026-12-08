@@ -14,7 +14,10 @@ void CameraBase::PreDraw()
 	if (!m_spCamera) { return; }
 
 	m_spCamera->SetCameraMatrix(m_mWorld);
+	
+	// 視錐台カリング
 	MapBlock::UpdateFrustum(m_spCamera->GetCameraViewMatrix(), m_spCamera->GetProjMatrix());
+	
 	m_spCamera->SetToShader();
 }
 

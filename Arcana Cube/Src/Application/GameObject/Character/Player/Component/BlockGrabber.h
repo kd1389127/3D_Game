@@ -60,10 +60,13 @@ private:
 
 	std::shared_ptr<KdGameObject> m_spCarriedBlock = nullptr;
 	bool m_eKeyFlg = false;
-	float m_holdDistance = 30.0f;	// ブロックとの保持距離（初期値 30.0f）
-	float m_groundHeight = 0.0f;
+	
+	float m_groundHeight	   = 0.0f;
+	float m_holdDistance	   = 30.0f;		// 掴んだ時の水平距離
+	float m_holdHeightBias	   = 0.0f;		// 掴んだ時の高さのズレ(目線+見上げ補正との差)
+	float m_targetHoldDistance = 30.0f;		// ホイールで決めた目標の距離
 
-	bool m_hasGrabTarget = false;	// 届く距離で狙っている
-	bool m_isTargetFar = false;		// 狙っているが遠い
-	int  m_dropBlockedId = 0;		// 離せなかった回数
+	bool m_hasGrabTarget = false;			// 届く距離で狙っている
+	bool m_isTargetFar = false;				// 狙っているが遠い
+	int  m_dropBlockedId = 0;				// 離せなかった回数
 };

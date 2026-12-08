@@ -2,7 +2,7 @@
 #include "../Switch/Switch.h"
 #include "../../../Block/BlockGridManager.h"
 
-static std::shared_ptr<KdSoundInstance> s_cageSe;	// 檻の音(全Cage共通で1つ)
+static std::shared_ptr<KdSoundInstance> s_spcageSe;	// 檻の音(全Cage共通で1つ)
 
 // 全部のスイッチがオンの間だけ開く(スイッチ1個なら { sw } と渡す)
 void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches, 
@@ -96,13 +96,13 @@ void Cage::Update()
 		m_wasActive = isOpening;
 
 		// 檻は複数(extraCages)が同時に動くので、すでに鳴っていたら重ねて鳴らさない
-		if (!s_cageSe || !s_cageSe->IsPlaying())
+		if (!s_spcageSe || !s_spcageSe->IsPlaying())
 		{
-			s_cageSe = KdAudioManager::Instance().Play("Asset/Sounds/SE/Gimmick/Cage.wav", false);
-			if (s_cageSe)
+			s_spcageSe = KdAudioManager::Instance().Play("Asset/Sounds/SE/Gimmick/Cage.wav", false);
+			if (s_spcageSe)
 			{
-				s_cageSe->SetVolume(0.35f);
-				s_cageSe->SetPitch(isOpening ? 0.0f : -0.3f);	// 閉じる時は低くして、開く音と区別する
+				s_spcageSe->SetVolume(0.35f);
+				s_spcageSe->SetPitch(isOpening ? 0.0f : -0.3f);	// 閉じる時は低くして、開く音と区別する
 			}
 		}
 	}

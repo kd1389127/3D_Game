@@ -19,7 +19,7 @@ void MapBlock::Init(const Math::Vector3& pos, Shape shape, StairDir dir)
 
 	m_pCollider = std::make_unique<KdCollider>();
 
-	// ---- 階段: 見た目はL字、判定はモデル内の斜面(COL_Stair)1枚 ----
+	// 階段: 見た目はL字、判定はモデル内の斜面(COL_Stair)1枚
 	if (shape == Shape::Stair)
 	{
 		m_pCollider->RegisterCollisionShape("MapStairSlope", m_spModel,
@@ -94,6 +94,7 @@ void MapBlock::UpdateFrustum(const Math::Matrix& view, const Math::Matrix& proj)
 void MapBlock::DrawUnLit()
 {
 	if (!m_spModel)return;
+	if (m_isDrawByChunk) { return; }
 
 	// 映る範囲の外にあるブロックは描かない
 	// ブロック(1辺8)がすっぽり入る球の半径は約6.93。少し余裕を見て7にしてある

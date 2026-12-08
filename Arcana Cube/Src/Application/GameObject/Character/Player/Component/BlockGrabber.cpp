@@ -1,5 +1,5 @@
 ﻿#include "BlockGrabber.h"
-#include "../../../Block/NormalBlock/NormalBlock.h"
+#include "../../../../main.h"
 #include "../../../Block/BlockGridManager.h"
 #include "../../../Map/MapBlock/MapBlock.h"
 #include "../../../Block/GimmickBlock/GimmickBlock.h"
@@ -9,14 +9,34 @@
 
 namespace
 {
-	constexpr float kGrabRange		= 30.0f; // 掴める距離
-	constexpr float kGrabSenseRange = 45.0f; //「遠い」と教えるために探す距離
-	constexpr float kSweepStep      = 2.0f;  // 1回に動かす距離
-	constexpr float kCullMargin     = 16.0f; // MapBlockを近くに絞る時の余裕
-	constexpr float kGrabEffectSize = 6.0f;  // 掴み中エフェクトの大きさ
-	constexpr float kBodyHeight     = 10.0f; // 頭から足元までの高さ(Player::m_adjustHeightと同じ)
-	constexpr float kBodyRadius     = 3.0f;	 // 体の半径
-	constexpr float kBlockHalf      = BlockGridManager::GridSize * 0.5f;
+	constexpr float kBlockHalf	   = BlockGridManager::GridSize * 0.5f;
+	constexpr float kMinPlayerDist = BlockGridManager::GridSize;	// 持っているブロックが体に近づける最低の水平距離
+
+	constexpr float kGrabRange		  = 30.0f;		// 掴める距離
+	constexpr float kGrabSenseRange   = 45.0f;		//「遠い」と教えるために探す距離
+	constexpr float kSweepStep        = 2.0f;		// 1回に動かす距離
+	constexpr float kCullMargin       = 16.0f;		// MapBlockを近くに絞る時の余裕
+	constexpr float kGrabEffectSize   = 6.0f;		// 掴み中エフェクトの大きさ
+	constexpr float kBodyHeight       = 10.0f;		// 頭から足元までの高さ(Player::m_adjustHeightと同じ)
+	constexpr float kBodyRadius       = 3.0f;		// 体の半径
+	constexpr float kMinHoldDistance  = 10.0f;		// 体とブロックが斜めでも重ならない
+
+	constexpr float kPitchHeightRange = 30.0f;		// 見上げ/見下ろしでブロックが上下する幅
+	constexpr float kHeightFollow     = 0.12f;		// 毎フレーム、目標の高さへ近づく割合(小さいほどゆっくり)
+
+	constexpr float kHoldDistStep     = 4.0f;		// ホイール1回で変わる距離
+	constexpr float kHoldDistFollow   = 0.15f;		// 毎フレーム、目標の距離へ近づく割合
+
+	// 見上げ/見下ろしでブロックが上下する高さ。
+	// ブロックが視線の延長線上に見えるよう、(高さ ÷ 水平の長さ) × 距離 で決める
+	float CalcPitchOffset(const Math::Vector3& forward, float holdDistance)
+	{
+		const float flatLength  = std::sqrt(forward.x * forward.x + forward.z * forward.z);
+		const float safeLength = std::max(flatLength, 0.1f);
+
+		const float offset = forward.y / safeLength * holdDistance;
+		return std::clamp(offset, -kPitchHeightRange, kPitchHeightRange);
+	}
 
 	using ColliderList = std::vector<KdGameObject*>;
 
@@ -145,15 +165,13 @@ namespace
 	// (ブロックを引き寄せすぎるとプレイヤーにめり込んでしまうのを防ぐ)
 	void ClampMinDistanceFromPlayer(Math::Vector3& pos, const Math::Vector3& playerPos, const Math::Vector3& fallbackDir)
 	{
-		constexpr float minPlayerDist = BlockGridManager::GridSize; // 最低でも1マス分は離す
-
 		Math::Vector3 toBlock = pos - playerPos;
 		toBlock.y = 0.0f; // 上下は無視して、水平方向の距離だけで判定
 
 		float dist = toBlock.Length();
 
 		// 最低距離より近い場合は、方向はそのままで距離だけ最低値まで押し戻す
-		if (dist < minPlayerDist)
+		if (dist < kMinPlayerDist)
 		{
 			Math::Vector3 dir;
 			if (dist > 0.0001f)
@@ -166,8 +184,8 @@ namespace
 				dir = fallbackDir;
 			}
 
-			pos.x = playerPos.x + dir.x * minPlayerDist;
-			pos.z = playerPos.z + dir.z * minPlayerDist;
+			pos.x = playerPos.x + dir.x * kMinPlayerDist;
+			pos.z = playerPos.z + dir.z * kMinPlayerDist;
 		}
 	}
 
@@ -376,8 +394,16 @@ void BlockGrabber::HandleGrabAndDrop(const Math::Vector3& playerPos, const Math:
 					}
 
 					m_spCarriedBlock = candidate.obj;
-					m_holdDistance = kGrabRange;
 
+					// 掴んだ位置から動かさない：今の水平距離と高さのズレを覚える
+					Math::Vector3 toBlock = bp - playerPos;
+					const float heightGap = toBlock.y;
+					toBlock.y			  = 0.0f;
+
+					m_holdDistance       = std::clamp(toBlock.Length(), kMinHoldDistance, kGrabRange);
+					m_targetHoldDistance = m_holdDistance;
+					m_holdHeightBias     = heightGap - CalcPitchOffset(playerRotMat.Backward(), m_holdDistance);
+					
 					auto grabbable = std::dynamic_pointer_cast<IGrabbable>(m_spCarriedBlock);
 					if (grabbable) grabbable->SetCarried(true);
 				}
@@ -395,6 +421,21 @@ void BlockGrabber::HandleGrabAndDrop(const Math::Vector3& playerPos, const Math:
 void BlockGrabber::UpdateCarriedPos(const Math::Vector3& playerPos, const Math::Matrix& playerRotMat)
 {
 	if (!m_spCarriedBlock) return;
+
+	// ホイールで目標の距離を変える(上に回すと遠く、下に回すと近く)
+	const int wheel = Application::Instance().GetMouseWheelValue();
+	if (wheel > 0)
+	{
+		m_targetHoldDistance += kHoldDistStep;
+	}
+	else if (wheel < 0)
+	{
+		m_targetHoldDistance -= kHoldDistStep;
+	}
+	m_targetHoldDistance = std::clamp(m_targetHoldDistance, kMinHoldDistance, kGrabRange);
+
+	// 今の距離を、目標へ少しずつ近づける(高さと同じ考え方)
+	m_holdDistance += (m_targetHoldDistance - m_holdDistance) * kHoldDistFollow;
 
 	m_spCarriedBlock->SetPos(CalcTargetPos(playerPos, playerRotMat));
 }
@@ -417,19 +458,19 @@ Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const 
 	Math::Vector3 targetPos = eyePos + lookDirFlat * m_holdDistance;
 
 	// 見上げ/見下ろしの角度に応じて、ブロックの高さも上下させる
-	float pitchFactor = rawForward.y;
-	constexpr float verticalRange = 30.0f;
-	float pitchOffset = pitchFactor * verticalRange;
+	float pitchOffset = CalcPitchOffset(rawForward, m_holdDistance);
 
 	// 視線方向に壁などがないか、レイでチェックする(壁の向こう側にブロックを出現させないための処理)
 	KdCollider::RayInfo rayInfo;
-	rayInfo.m_pos = eyePos;
-	rayInfo.m_dir = lookDirFlat;
-	rayInfo.m_range = m_holdDistance;
-	rayInfo.m_type = KdCollider::TypeBump | KdCollider::TypeGround;
+	rayInfo.m_pos   = eyePos;
+	rayInfo.m_dir   = lookDirFlat;
+	rayInfo.m_range = m_holdDistance - BlockGridManager::GridSize;
+	rayInfo.m_type  = KdCollider::TypeBump | KdCollider::TypeGround;
 
 	std::list<KdCollider::CollisionResult> resultList;
-	float closestDist = m_holdDistance;
+
+	// ブロック自身の置き場所(中心から1マス以内)に当たったものは、壁扱いにしない
+	float closestDist = m_holdDistance - BlockGridManager::GridSize;
 	bool isHit = false;
 
 	std::vector<KdGameObject*> candidates;
@@ -461,8 +502,11 @@ Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const 
 		targetPos = eyePos + lookDirFlat * adjustedDist;
 	}
 
-	// 高さ：プレイヤーの目線 + 見上げ/見下ろし補正
-	targetPos.y = eyePos.y + pitchOffset;
+	const Math::Vector3 oldPos = m_spCarriedBlock->GetPos();
+
+	// 高さ：目線 + 見上げ補正 + 掴んだ時のズレ。今の高さから少しずつ近づける(急に動かさない)
+	const float desiredY = eyePos.y + pitchOffset + m_holdHeightBias;	
+	targetPos.y = oldPos.y + (desiredY - oldPos.y) * kHeightFollow;
 
 	// プレイヤーに近づきすぎないよう、先に目標位置を調整する
 	ClampMinDistanceFromPlayer(targetPos, eyePos, lookDirFlat);
@@ -472,8 +516,7 @@ Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const 
 	if (targetPos.y < minY) targetPos.y = minY;
 
 	// 安全に動かす
-	const KdGameObject* self = m_spCarriedBlock.get();
-	const Math::Vector3 oldPos = m_spCarriedBlock->GetPos();
+	const KdGameObject* self     = m_spCarriedBlock.get();
 	const ColliderList colliders = BuildColliderList(self, oldPos, targetPos);	// 以降の判定で使い回す
 
 	targetPos = SlideMove(oldPos, targetPos, self, colliders);
@@ -501,13 +544,10 @@ Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const 
 	// 頭の上にあるブロックが、視点を下げた時にプレイヤーの体の高さへ下りてこないようにする
 	if (distSq(targetPos) < minDist * minDist) // 横方向でプレイヤーの真上・真下あたりにいる時だけ
 	{
-		constexpr float blockHalf    = BlockGridManager::GridSize * 0.5f;
-		constexpr float playerHeight = 10.0f;  // Player::m_adjustHeight と同じ値(目線から足元まで)
-
 		// ブロックが、プレイヤーの体の高さ(足元〜頭)に重なっているか
 		auto overlapBodyY = [&](float y)
 		{
-			return y - blockHalf < eyePos.y && y + blockHalf > eyePos.y - playerHeight;
+			return y - kBlockHalf < eyePos.y && y + kBlockHalf > eyePos.y - kBodyHeight;
 		};
 
 		// 今までは体に重なっていなかったのに、今回の動きで重なるなら、高さは動かさない
@@ -516,8 +556,6 @@ Math::Vector3 BlockGrabber::CalcTargetPos(const Math::Vector3& playerPos, const 
 			targetPos.y = oldPos.y;
 		}
 	}
-
-
 
 	if (distSq(targetPos) < minDist * minDist && distSq(targetPos) < distSq(oldPos))
 	{

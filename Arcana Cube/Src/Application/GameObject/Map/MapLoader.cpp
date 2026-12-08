@@ -1,5 +1,6 @@
 ﻿#include "MapLoader.h"
 #include "../Map/MapBlock/MapBlock.h"
+#include "../Map/MapChunk/MapChunk.h"
 #include "../Block/BlockGridManager.h"
 
 bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originCol,
@@ -9,8 +10,8 @@ bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originC
 	const auto& lines = csv.GetLData();
 	if (lines.empty()) return false;
 
-	// ① CSV → m_grid
-	//   「#0」「#1」…の行が新しい層の開始、それ以外が1行ぶんのセル列
+	// CSV → m_grid
+	//「#0」「#1」…の行が新しい層の開始、それ以外が1行ぶんのセル列
 	m_grid.clear();
 
 	for (const auto& line : lines)
@@ -51,8 +52,11 @@ bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originC
 	KdDebugGUI::Instance().AddLog("[MapLoader] layers=%d rows=%d cols=%d\n",
 		(int)m_grid.size(), (int)m_grid[0].size(), (int)m_grid[0][0].size());
 
-	// ② セルごとに生成する
-	//   層0=床。層0の上面がgroundHeightになる
+	// チャンク(8*8のセルのまとまり)
+	std::map<std::pair<int, int>, std::shared_ptr<MapChunk>> chunkMap;
+
+	// セルごとに生成する
+	// 層0=床。層0の上面がgroundHeightになる
 	constexpr float G = BlockGridManager::GridSize;
 	int spawned = 0, skipped = 0, unknown = 0;
 
@@ -130,13 +134,43 @@ bool MapLoader::Load(const std::string& csvPath, float groundHeight, int originC
 
 				auto spBlock = std::make_shared<MapBlock>();
 				spBlock->Init(cellCenter, shape, dir);
+
+				// Fullブロックの見た目はチャンクに任せる
+				if (shape == MapBlock::Shape::Full)
+				{
+					spBlock->SetDrawByChunk(true);
+
+					const std::pair<int, int> chunkKey(x / MapChunk::kChunkCells, z / MapChunk::kChunkCells);
+
+					auto& spChunk = chunkMap[chunkKey];
+					if (!spChunk)
+					{
+						spChunk = std::make_shared<MapChunk>();
+					}
+
+					const Math::Matrix blockWorld = Math::Matrix::CreateScale(MapChunk::kBlockScale)
+						* Math::Matrix::CreateTranslation(cellCenter);
+
+					spChunk->AddBlock(blockWorld);
+				}
+
 				outObject.push_back(spBlock);
 				++spawned;
 			}
 		}
 	}
 
-	// ③ 魔法ブロックを置ける範囲を、CSVの広さに合わせる(Map外には置けない)
+	// 溜めた頂点からメッシュを作り、シーンに登録してリストへ入れる
+	for (auto& chunkEntry : chunkMap)
+	{
+		auto& spChunk = chunkEntry.second;
+		spChunk->Build();
+		outObject.push_back(spChunk);
+	}
+
+	KdDebugGUI::Instance().AddLog("[MapLoader] chunks=%d\n", static_cast<int>(chunkMap.size()));
+
+	// 魔法ブロックを置ける範囲を、CSVの広さに合わせる(Map外には置けない)
 	int maxRows = 0, maxCols = 0;
 	for (const auto& layer : m_grid)
 	{

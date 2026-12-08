@@ -90,12 +90,12 @@ void GameScene::Event()
 void GameScene::Init()
 {
 	// BGM：すでに鳴っていれば何もしない(ステージ移動のReloadSceneで鳴り直さないため)
-	static std::shared_ptr<KdSoundInstance> s_bgm;
-	if (!s_bgm || !s_bgm->IsPlaying())
+	static std::shared_ptr<KdSoundInstance> s_spBgm;
+	if (!s_spBgm || !s_spBgm->IsPlaying())
 	{
 		KdAudioManager::Instance().StopAllSound();
-		s_bgm = KdAudioManager::Instance().Play("Asset/Sounds/BGM/Game/GameBGM.wav", true);
-		if (s_bgm) { s_bgm->SetVolume(0.05f); }
+		s_spBgm = KdAudioManager::Instance().Play("Asset/Sounds/BGM/Game/GameBGM.wav", true);
+		if (s_spBgm) { s_spBgm->SetVolume(0.05f); }
 	}
 
 	// マウス関連
@@ -192,9 +192,13 @@ void GameScene::Init()
 		wandPickup->Init(data.wandPickupPos);
 		wandPickup->SetTarget(player);
 		reticle->SetWandPickup(wandPickup);
-		wandPickup->SetOnPickedUp([this, magicwand, magicgaugeUI, reticle]()
+
+		player->SetGoalEnabled(false);			// 杖を取るまでゴールできない
+
+		wandPickup->SetOnPickedUp([this, player, magicwand, magicgaugeUI, reticle]()
 			{
-				reticle->SetHasWand(true);	// 取った瞬間に、いつもの青いレティクルへ
+				reticle->SetHasWand(true);		// 取った瞬間に、いつもの青いレティクルへ
+				player->SetGoalEnabled(true);	// 取った瞬間から、ゴールできる
 
 				// Tabメニューより手前に描かれないよう、Guideの前に入れる
 				const auto guideIt = std::find(m_objList.begin(), m_objList.end(), m_guide);
@@ -232,29 +236,6 @@ void GameScene::Init()
 		goal->Init(data.goalPos);
 		goal->SetTarget(player);
 		m_objList.push_back(goal);
-	}
-
-	// チュートリアルステージだけ、杖を取った瞬間に杖・魔力ゲージ・ゴールをシーンに加える
-	if (isTutorial)
-	{
-		wandPickup = std::make_shared<WandPickup>();
-		wandPickup->Init(data.wandPickupPos);
-		wandPickup->SetTarget(player);
-		reticle->SetWandPickup(wandPickup);
-
-		player->SetGoalEnabled(false);	// 杖を取るまでゴールできない
-
-		wandPickup->SetOnPickedUp([this, player, magicwand, magicgaugeUI, reticle]()
-			{
-				reticle->SetHasWand(true);
-				player->SetGoalEnabled(true);	// 取った瞬間から、ゴールできる
-
-				// Tabメニューより手前に描かれないよう、Guideの前に入れる
-				const auto guideIt = std::find(m_objList.begin(), m_objList.end(), m_guide);
-				m_objList.insert(guideIt, magicwand);
-				m_objList.insert(guideIt, magicgaugeUI);
-			});
-		m_objList.push_back(wandPickup);
 	}
 
 	// リフト(このステージに設定があれば生成する。なければ何もしない)

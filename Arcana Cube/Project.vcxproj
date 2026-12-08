@@ -295,6 +295,7 @@
     <ClInclude Include="Src\Application\GameObject\Map\Ground\Ground.h" />
     <ClInclude Include="Src\Application\GameObject\Map\MapBackGround\MapBackGround.h" />
     <ClInclude Include="Src\Application\GameObject\Map\MapBlock\MapBlock.h" />
+    <ClInclude Include="Src\Application\GameObject\Map\MapChunk\MapChunk.h" />
     <ClInclude Include="Src\Application\GameObject\Map\MapLoader.h" />
     <ClInclude Include="Src\Application\GameObject\UI\Guide\Guide.h" />
     <ClInclude Include="Src\Application\GameObject\UI\Hint\Hint.h" />
@@ -382,6 +383,7 @@
     <ClCompile Include="Src\Application\GameObject\Map\Ground\Ground.cpp" />
     <ClCompile Include="Src\Application\GameObject\Map\MapBackGround\MapBackGround.cpp" />
     <ClCompile Include="Src\Application\GameObject\Map\MapBlock\MapBlock.cpp" />
+    <ClCompile Include="Src\Application\GameObject\Map\MapChunk\MapChunk.cpp" />
     <ClCompile Include="Src\Application\GameObject\Map\MapLoader.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\Guide\Guide.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\Hint\Hint.cpp" />

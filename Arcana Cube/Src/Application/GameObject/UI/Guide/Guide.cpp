@@ -29,7 +29,8 @@ void Guide::Init()
 		// 1 運ぶ・置く(Tabメニュー)
 		{ 
 			"Guide/Grab.png",
-			"Guide/Place.png" 
+			"Guide/Place.png",
+			"Guide/Wheel.png"
 		},
 		// 2 ギミック(Tabメニュー)
 		{ 
@@ -52,6 +53,7 @@ void Guide::Init()
 		{ 
 			"Hint/Grab.png",
 			"Hint/Place.png",
+			"Hint/Wheel.png",
 			"Hint/Switch.png",
 			"Hint/Cage.png" 
 		},
