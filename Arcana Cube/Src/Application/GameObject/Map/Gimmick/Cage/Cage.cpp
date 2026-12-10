@@ -28,9 +28,6 @@ void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
 		m_pCollider->RegisterCollisionShape("CageWall", wallBox, KdCollider::TypeBump);
 	}
 
-	// 通常の描画に加えて、にじむ光の描画も行う
-	m_drawType = eDrawTypeLit | eDrawTypeBright;
-
 	// 檻の中のマスにも、魔法ブロックを置かせない
 	// 当たり判定の半分の大きさ(ローカル)：幅0.5×scale.x、厚み0.1×scale.z
 	const float yawRad = DirectX::XMConvertToRadians(yawDeg);
@@ -147,23 +144,6 @@ void Cage::DrawLit()
 	}
 
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_spModel, m_mWorld);
-}
-
-void Cage::DrawBright()
-{
-	if (!m_spModel) return;
-
-	// 消えかけ・現れかけの間だけ光らせる(閉じている間と、消えきった後は光らせない)
-	if (m_dissolve <= 0.0f || m_dissolve >= 1.0f) return;
-
-	float range = 0.08f;
-	Math::Vector3 edgeColor = { 0.5f,1.0f,1.0f };
-	KdShaderManager::Instance().m_StandardShader.SetDissolve(m_dissolve, &range, &edgeColor);
-
-	// 黒いモデルでも光るように、発光色(明るい水色)を足す
-	const Math::Vector3 glowColor = { 0.5f, 1.0f, 1.0f };
-	KdShaderManager::Instance().m_StandardShader.DrawModel(
-		*m_spModel, m_mWorld, kWhiteColor, glowColor);
 }
 
 bool Cage::OverlapsZone(const Math::Vector3& center, float half) const

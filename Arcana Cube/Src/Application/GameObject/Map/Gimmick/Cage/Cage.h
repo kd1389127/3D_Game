@@ -16,8 +16,7 @@ public:
 
 	void Update()		override;
 	void DrawLit()		override;
-	void DrawBright()	override;
-
+	
 	// ブロック(中心center・半分の大きさhalf)が、檻の立っている範囲に重なるか
 	bool OverlapsZone(const Math::Vector3& center, float half) const;
 
