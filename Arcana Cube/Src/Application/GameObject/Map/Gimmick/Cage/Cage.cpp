@@ -3,16 +3,12 @@
 #include "../../../Block/BlockGridManager.h"
 
 static std::shared_ptr<KdSoundInstance> s_spcageSe;	// 檻の音(全Cage共通で1つ)
+static ULONGLONG s_lastSeTick = 0;
 
-// 全部のスイッチがオンの間だけ開く(スイッチ1個なら { sw } と渡す)
-void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches, 
-	const Math::Vector3& basePos, const Math::Vector3& scale, 
-	float maxHeight, float speed, float yawDeg)
+void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
+	const Math::Vector3& basePos, const Math::Vector3& scale, float yawDeg)
 {
 	m_switches = switches;
-	m_basePos = basePos;
-	m_maxHeight = maxHeight;
-	m_speed = speed;
 
 	if (!m_spModel)
 	{
@@ -32,13 +28,14 @@ void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
 		m_pCollider->RegisterCollisionShape("CageWall", wallBox, KdCollider::TypeBump);
 	}
 
+	// 通常の描画に加えて、にじむ光の描画も行う
+	m_drawType = eDrawTypeLit | eDrawTypeBright;
 
-	// ここからCage::Initの最後に追加
 	// 檻の中のマスにも、魔法ブロックを置かせない
 	// 当たり判定の半分の大きさ(ローカル)：幅0.5×scale.x、厚み0.1×scale.z
 	const float yawRad = DirectX::XMConvertToRadians(yawDeg);
-	const float lx = 0.5f * scale.x;
-	const float lz = 0.1f * scale.z;
+	const float lx     = 0.5f * scale.x;
+	const float lz     = 0.1f * scale.z;
 
 	// 回転後の「ワールドで見た半分の大きさ」(Y回転だけなので、cosとsinの絶対値で足せばよい)
 	const float hx = fabsf(cosf(yawRad)) * lx + fabsf(sinf(yawRad)) * lz;
@@ -59,7 +56,7 @@ void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
 	BlockGridManager::Instance().AddForbiddenZone(m_zoneMin - margin, m_zoneMax + margin);
 
 	Math::Matrix scaleMat = Math::Matrix::CreateScale(scale);
-	Math::Matrix rotMat = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(yawDeg));
+	Math::Matrix rotMat   = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(yawDeg));
 	Math::Matrix transMat = Math::Matrix::CreateTranslation(basePos);
 
 	m_mWorld = scaleMat * rotMat * transMat;
@@ -95,46 +92,41 @@ void Cage::Update()
 	{
 		m_wasActive = isOpening;
 
-		// 檻は複数(extraCages)が同時に動くので、すでに鳴っていたら重ねて鳴らさない
-		if (!s_spcageSe || !s_spcageSe->IsPlaying())
+		// 開く音と閉じる音を分ける
+		const char* sePath = kCloseSePath;
+		if (isOpening) { sePath = kOpenSePath; }
+
+		// 前に鳴らしてから間もなければ、鳴らさない
+		const ULONGLONG now = GetTickCount64();
+		if (now - s_lastSeTick > kSameSeIntervalMs)
 		{
-			s_spcageSe = KdAudioManager::Instance().Play("Asset/Sounds/SE/Gimmick/Cage.wav", false);
+			s_lastSeTick = now;
+
+			// 前の音が鳴っていても止めて、新しい音を必ず鳴らす
+			if (s_spcageSe) { s_spcageSe->Stop(); }
+
+			s_spcageSe = KdAudioManager::Instance().Play(sePath, false);
 			if (s_spcageSe)
 			{
 				s_spcageSe->SetVolume(0.35f);
-				s_spcageSe->SetPitch(isOpening ? 0.0f : -0.3f);	// 閉じる時は低くして、開く音と区別する
 			}
 		}
 	}
 
-	float target = m_maxHeight;
-	if (!isOpening) { target = 0.0f; }
-
-	// 1フレームごとにm_speed分だけ近づける(DeltaTimeは使わない、他クラスと同じ固定フレーム前提の書き方)
-	if (m_currentHeight < target)
+	// 開く間は消えていき、閉じる間は現れる
+	if (isOpening)
 	{
-		m_currentHeight = std::min(m_currentHeight + m_speed, target);
+		m_dissolve = std::min(m_dissolve + kDissolveStep, 1.0f);
 	}
-	else if (m_currentHeight > target)
+	else
 	{
-		m_currentHeight = std::max(m_currentHeight - kCloseSpeed, target);	
+		m_dissolve = std::max(m_dissolve - kDissolveStep, 0.0f);
 	}
 
-	Math::Vector3 pos = m_basePos;
-	pos.y += m_currentHeight;
-	SetPos(pos);
-
-	// 完全に上がりきったら通行できるよう当たり判定を無効化、
-	// 下がっている間(閉じている間)は有効化する
+	// ほぼ消えたら通れる。現れ始めたら判定が戻る
 	if (m_pCollider)
 	{
-		// プレイヤーが下をくぐれる高さ(身長10＋余裕2)。全開まで待たずに判定を消す
-		static constexpr float kPassHeight = 12.0f;
-
-		// maxHeightがそれより低いMapでも消えるように、小さい方を使う
-		const float passHeight = std::min(kPassHeight, m_maxHeight);
-
-		const bool canPass = (m_currentHeight >= passHeight);
+		const bool canPass = (m_dissolve >= kPassDissolve);
 		m_pCollider->SetEnableAll(!canPass);
 	}
 }
@@ -143,7 +135,35 @@ void Cage::DrawLit()
 {
 	if (!m_spModel) return;
 
+	// 消えきったら描かない
+	if (m_dissolve >= 1.0f) return;
+
+	// 消えかけ・現れかけの間だけ、ディゾルブで描く
+	if (m_dissolve > 0.0f)
+	{
+		float range = 0.08f;
+		Math::Vector3 edgeColor = { 0.5f,1.0f,1.0f };
+		KdShaderManager::Instance().m_StandardShader.SetDissolve(m_dissolve, &range, &edgeColor);
+	}
+
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_spModel, m_mWorld);
+}
+
+void Cage::DrawBright()
+{
+	if (!m_spModel) return;
+
+	// 消えかけ・現れかけの間だけ光らせる(閉じている間と、消えきった後は光らせない)
+	if (m_dissolve <= 0.0f || m_dissolve >= 1.0f) return;
+
+	float range = 0.08f;
+	Math::Vector3 edgeColor = { 0.5f,1.0f,1.0f };
+	KdShaderManager::Instance().m_StandardShader.SetDissolve(m_dissolve, &range, &edgeColor);
+
+	// 黒いモデルでも光るように、発光色(明るい水色)を足す
+	const Math::Vector3 glowColor = { 0.5f, 1.0f, 1.0f };
+	KdShaderManager::Instance().m_StandardShader.DrawModel(
+		*m_spModel, m_mWorld, kWhiteColor, glowColor);
 }
 
 bool Cage::OverlapsZone(const Math::Vector3& center, float half) const

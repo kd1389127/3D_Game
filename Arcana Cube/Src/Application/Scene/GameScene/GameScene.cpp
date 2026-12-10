@@ -276,7 +276,7 @@ void GameScene::Init()
 		// 檻(鉄格子)：スイッチと紐付けて生成
 		std::shared_ptr<Cage> cage;
 		cage = std::make_shared<Cage>();
-		cage->Init(switches, data.cageBasePos, data.cageScale, data.cageHeight, 0.2f);  // 高さはStageDataから
+		cage->Init(switches, data.cageBasePos, data.cageScale);
 		m_objList.push_back(cage);
 
 		// 追加の檻(最初の檻と同じスイッチで一緒に開く。ゴールを4面とも囲う時に使う)
@@ -284,7 +284,7 @@ void GameScene::Init()
 		{
 			std::shared_ptr<Cage> extraCage;
 			extraCage = std::make_shared<Cage>();
-			extraCage->Init(switches, cageData.pos, data.cageScale, data.cageHeight, 0.2f, cageData.yaw);
+			extraCage->Init(switches, cageData.pos, data.cageScale, cageData.yaw);
 			m_objList.push_back(extraCage);
 		}
 

@@ -2,7 +2,6 @@
 
 class Switch;
 
-// Switchの状態を監視し、オンなら上昇/オフなら下降する鉄格子
 class Cage : public KdGameObject
 {
 public:
@@ -12,11 +11,12 @@ public:
 
 	void Init(const std::vector<std::shared_ptr<Switch>>& switches,
 		const Math::Vector3& basePos, const Math::Vector3& scale,
-		float maxHeight, float speed, float yawDeg = 90.0f);	
+		float yawDeg = 90.0f);
 
 
-	void Update() override;
-	void DrawLit() override;
+	void Update()		override;
+	void DrawLit()		override;
+	void DrawBright()	override;
 
 	// ブロック(中心center・半分の大きさhalf)が、檻の立っている範囲に重なるか
 	bool OverlapsZone(const Math::Vector3& center, float half) const;
@@ -26,18 +26,28 @@ private:
 	std::shared_ptr<KdModelWork> m_spModel = nullptr;
 	std::vector<std::shared_ptr<Switch>> m_switches;
 
-	Math::Vector3 m_basePos = {};
-	float m_maxHeight		= 0.0f;
-	float m_currentHeight	= 0.0f;
-	float m_speed			= 0.5f;					// 1フレームあたりの移動量(Playerのm_moveSpeed等に合わせた感覚の値)
-	bool  m_wasActive		= false;				// 前のフレームでスイッチが全部オンだったか(開閉の始まりを見つけるため)
+	float m_dissolve   = 0.0f;
+	bool  m_wasActive  = false;
+	int   m_closeDelay = 0;
 
-	Math::Vector3 m_zoneMin = {};					// 檻が立っている範囲(閉じた時の位置)
+
+	Math::Vector3 m_zoneMin = {};
 	Math::Vector3 m_zoneMax = {};
 
-	static constexpr float kCloseSpeed = 1.0f;		// 閉じる時の1フレームの移動量(開く時は0.2でゆったり)
+	// 消える・現れるまでのフレームの数の逆数
+	static constexpr float kDissolveStep = 1.0f / 25.0f;
+
+	// この値以上まで消えたら、通れるようにする
+	static constexpr float kPassDissolve = 0.9f;
 
 	// 離れてから閉まり始めるまでの待ち時間
-	static constexpr int kCloseDelayFrames = 20;
-	int m_closeDelay = 0;
+	static constexpr int				kCloseDelayFrames = 20;
+
+	// 同じタイミングで複数の檻が切り替わっても、音は1回だけにするための間隔
+	static constexpr unsigned long long kSameSeIntervalMs = 100;
+
+	// 開く音・閉じる音
+	static constexpr const char* kOpenSePath  = "Asset/Sounds/SE/Gimmick/CageOpen.wav";
+	static constexpr const char* kCloseSePath = "Asset/Sounds/SE/Gimmick/CageClose.wav";
+
 };

@@ -14,5 +14,7 @@ https://soundeffect-lab.info/sound/button/　メニューを開く２
 https://soundeffect-lab.info/sound/various/ アスファルトの上を歩く２
 https://soundeffect-lab.info/sound/various/ 石の壁がスライドする
 https://soundeffect-lab.info/sound/anime/　 ニュースタイトル表示２
+https://soundeffect-lab.info/sound/anime/   ブウーン
+https://soundeffect-lab.info/sound/anime/   過去を思い出す
 https://soundeffect-lab.info/sound/battle/battle2.html	手裏剣を投げる
 https://pixabay.com/ja/sound-effects/search/%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%97/ land2

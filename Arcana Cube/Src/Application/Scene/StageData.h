@@ -191,17 +191,17 @@ static const StageData g_stageTable[] =
 	{
 		Math::Vector3(0, 0, 0), Math::Vector3(240, 53.5f, 0), 0.0f, 90.0f,
 		false, {}, Math::Vector3::Zero, {},
-		"Asset/Data/MapData/Stage5.csv", 2, 5,	// originCol=2, originRow=5(端に余白の行を足したため)
-		7,										// buildLimitLayers
+		"Asset/Data/MapData/Stage5.csv", 2, 5,			// originCol=2, originRow=5(端に余白の行を足したため)
+		7,												// buildLimitLayers
 		32.0f,
 		0, Math::Vector2::Zero, Math::Vector2::Zero,
 		Math::Vector3(55.0f, 45.0f, 45.0f),
 		{}, {},
-		{},										// forbiddenZones：なし(CSVの6と1で決める)
+		{},												// forbiddenZones：なし(CSVの6と1で決める)
 		{},
 		{ ObjectiveKind::Goal },
-		Math::Vector3::Zero,					// wandPickupPos(使わない)
-		true,									// buildOnlyNextToMap
+		Math::Vector3::Zero,							// wandPickupPos(使わない)
+		true,											// buildOnlyNextToMap
 		HintKind::Wall,
 	},
 
@@ -209,14 +209,14 @@ static const StageData g_stageTable[] =
 	{
 		Math::Vector3(0, 0, 0), Math::Vector3(208, -2.5f, 0), 0.0f, 90.0f,
 		true,
-		{ Math::Vector3(176, 0, 0) },					// switchPositions
+		{ Math::Vector3(170, 0, 0) },					// switchPositions
 		Math::Vector3(192, 0, 0),						// cageBasePos
 		{ Math::Vector3(18, 4, 16) },					// gimmickBlockPositions
 		"Asset/Data/MapData/Stage6.csv", 2, 4,			// originCol=2, originRow=4
 		4,												// buildLimitLayers
 		32.0f,											// cageHeight
 		0, Math::Vector2::Zero, Math::Vector2::Zero,	// 高く積めるエリアなし
-		Math::Vector3(55.0f, 40.0f, 45.0f),				// cageScale
+		Math::Vector3(58.0f, 40.0f, 45.0f),				// cageScale
 		{
 		// 変更後：始点をゴール側(140)、終点をプレイヤー側(44)にする
 		{ Math::Vector3(140, 0, 0), Math::Vector3(44, 0, 0), 5.0f }
