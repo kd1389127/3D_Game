@@ -13,7 +13,6 @@ public:
 		const Math::Vector3& basePos, const Math::Vector3& scale,
 		float yawDeg = 90.0f);
 
-
 	void Update()		override;
 	void DrawLit()		override;
 	
@@ -49,4 +48,18 @@ private:
 	static constexpr const char* kOpenSePath  = "Asset/Sounds/SE/Gimmick/CageOpen.wav";
 	static constexpr const char* kCloseSePath = "Asset/Sounds/SE/Gimmick/CageClose.wav";
 
+	// 魔力の輪郭光(小さいほど面の内側まで光る)
+	static constexpr float kRimPower = 1.5f;
+	
+	// 魔力の脈動：1フレームで進める角度
+	static constexpr float kPulseSpeed = 0.04f;
+
+	// 脈動で一番暗くなる時の明るさの倍率
+	static constexpr float kPulseMinRate = 0.2f;
+
+	// 開閉の最中(消えかけ・現れかけ)に、光を強める倍率
+	static constexpr float kOpenGlowBoost = 3.0f;
+
+	// 脈動の角度
+	float m_pulseAngle = 0.0f;	
 };

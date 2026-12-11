@@ -159,7 +159,7 @@ static const StageData g_stageTable[] =
 		7,
 		32.0f,
 		0, Math::Vector2::Zero, Math::Vector2::Zero,
-		Math::Vector3(55.0f, 45.0f, 45.0f),
+		Math::Vector3(56.0f, 45.0f, 45.0f),
 		{}, {}, {}, {},
 		{  ObjectiveKind::Grab,ObjectiveKind::OneSwitch, ObjectiveKind::Goal },
 		Math::Vector3::Zero,

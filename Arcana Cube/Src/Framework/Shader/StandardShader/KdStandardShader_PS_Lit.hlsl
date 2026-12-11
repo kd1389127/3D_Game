@@ -16,6 +16,10 @@ Texture2D g_environmentTex : register(t12); // 反射景マップ
 SamplerState g_ss : register(s0);				// 通常のテクスチャ描画用
 SamplerComparisonState g_ssCmp : register(s1);	// 補間用比較機能付き
 
+// 12月11日自分で追加
+// 輪郭光の最低の強さ(正面を向いた面にも弱く光を乗せる)
+static const float kRimMinRate = 0.05f;
+
 float BlinnPhong(float3 lightDir, float3 vCam, float3 normal, float specPower)
 {
 	float3 H = normalize(-lightDir + vCam);
@@ -259,32 +263,17 @@ float4 main(VSOutput In) : SV_Target0
 		outColor = lerp(g_DistanceFogColor, outColor, f);
 	}
 
-	//(ゲーム内では現在使ってない)
-	// フレネル(リムライト)効果
-	// オーロラの色相巡回(x/y/z全部を混ぜて、面を斜めに這うような色の帯にする)
-	if(g_AuroraStrength > 0)
+	// 12月11日自分で追加
+	// フレネル(リムライト)効果：輪郭を光らせる(檻の表現で使用)
+	if (g_RimPower > 0)
 	{
-	
-		float phase = g_Time * 0.5 + (In.wPos.x + In.wPos.y * 1.5 + In.wPos.z) * 0.15;
-
-		float3 auroraColor;
-		auroraColor.r = 0.2 + 0.3 * sin(phase);		  // 0.0～0.5の範囲までしか上がらない
-		auroraColor.g = 0.6 + 0.4 * sin(phase + 2.0); // 0.2～1.0
-		auroraColor.b = 0.8 + 0.2 * sin(phase + 4.0); // 0.6～1.0
-
-		// カメラ角度に関係なく、面全体に常時乗せる
-		outColor += auroraColor * g_AuroraStrength;
-	
-	
-		// 輪郭だけさらに強調したい場合はフレネルも足す
-		if (g_RimPower > 0)
-		{
-			float fresnel = pow(1.0 - saturate(dot(wN, vCam)), g_RimPower);
-			outColor += auroraColor * fresnel;
-		}
+		float fresnel = pow(1.0 - saturate(dot(wN, vCam)), g_RimPower);
+		fresnel = lerp(kRimMinRate, 1.0f, fresnel); // 0〜1を、kRimMinRate〜1に引き上げる
+		outColor += g_RimColor * fresnel;
 	}
-	//(ゲーム内では現在使ってない)
-	// ディゾルブ輪郭発光
+	
+	// 12月11日自分で追加
+	// ディゾルブ輪郭発光(檻の表現で使用)
 	if (g_dissolveValue > 0)
 	{
 		// 閾値とマスク値の差分で、縁を検出

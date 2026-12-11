@@ -32,15 +32,10 @@ public:
 
 		Math::Vector3	DissolveEmissive = { 0.0f, 1.0f, 1.0f };
 
-		//(ゲーム内では現在使ってない)
+		// 12月11日自分で追加
 		// リムライト(フレネル)関連
 		float		  RimPower = 0.0f;
 		Math::Vector3 RimColor = { 0.3f,0.6f,1.0f };
-		//(ゲーム内では現在使ってない)
-		// オーロラ演出用の経過時間
-		float Time = 0.0f;
-		float AuroraStrength = 0.0f;
-		float _blank[2] = { 0.0f,0.0f};
 
 	};
 
@@ -152,7 +147,7 @@ public:
 	// 面の向きによる明暗の強さ(0=なし)。UnLitでも立体感を出す用。使ったら0に戻すこと
 	void SetFaceShade(float strength) { m_faceShade = strength; }
 
-	//(ゲーム内では現在使ってない)
+	// 12月11日自分で追加
 	// リムライト(フレネル)設定
 	void SetRimLight(float power, const Math::Vector3* color = nullptr)
 	{
@@ -164,17 +159,6 @@ public:
 		{
 			cbObj.RimColor = *color;
 		}
-
-		m_dirtyCBObj = true;
-	}
-	//(ゲーム内では現在使ってない)
-	// 経過時間の設定(オーロラなど時間変化する演出用)
-	void SetAurora(float time,float strength = 0.4f)
-	{
-		auto& cbObj = m_cb0_Obj.Work();
-
-		cbObj.Time = time;
-		cbObj.AuroraStrength = strength;
 
 		m_dirtyCBObj = true;
 	}

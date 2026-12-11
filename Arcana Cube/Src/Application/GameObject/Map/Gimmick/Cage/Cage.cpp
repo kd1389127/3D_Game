@@ -61,6 +61,8 @@ void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
 
 void Cage::Update()
 {
+	m_pulseAngle += kPulseSpeed; // 脈動を進める
+
 	// 全部のスイッチがオンのときだけ開く
 	// 最初は「開く」と仮定して、1つでもオフのスイッチがあれば「閉じる」に変える
 	bool active = !m_switches.empty();
@@ -143,6 +145,20 @@ void Cage::DrawLit()
 		KdShaderManager::Instance().m_StandardShader.SetDissolve(m_dissolve, &range, &edgeColor);
 	}
 
+	// 檻が魔力を帯びて見えるよう、輪郭を弱く光らせる
+	// 0〜1を往復する値(sinは-1〜1なので、半分にして0.5を足す)
+	const float pulse = 0.5f + 0.5f * sinf(m_pulseAngle);
+
+	// 脈動：kPulseMinRate〜1.0の倍率
+	const float pulseRate = kPulseMinRate + (1.0f - kPulseMinRate) * pulse;
+
+	// 開閉：消えるほど(m_dissolveが1に近いほど)光が強くなる
+	const float openRate = 1.0f + kOpenGlowBoost * m_dissolve;
+
+	const Math::Vector3 baseRimColor = { 0.4f, 0.8f, 1.5f };
+	const Math::Vector3 rimColor = baseRimColor * pulseRate * openRate;
+	KdShaderManager::Instance().m_StandardShader.SetRimLight(kRimPower, &rimColor);
+	
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_spModel, m_mWorld);
 }
 
