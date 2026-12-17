@@ -158,6 +158,23 @@ bool Application::Init(int w, int h)
 	}
 
 	//===================================================================
+	// アイコン設定(タスクバーとウィンドウ左上)
+	//===================================================================
+	{
+		HINSTANCE hInst = GetModuleHandle(nullptr);
+		HWND hWnd = m_window.GetWndHandle();
+
+		// 大きいアイコン(タスクバー用)
+		HICON bigIcon = LoadIcon(hInst, MAKEINTRESOURCE(kIconResourceId));
+		// 小さいアイコン(ウィンドウ左上用)。画面設定に合ったサイズで読み込む
+		HICON smallIcon = static_cast<HICON>(LoadImage(hInst, MAKEINTRESOURCE(kIconResourceId), IMAGE_ICON,
+			GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
+
+		if (bigIcon) { SendMessage(hWnd, WM_SETICON, ICON_BIG, (LPARAM)bigIcon); }
+		if (smallIcon) { SendMessage(hWnd, WM_SETICON, ICON_SMALL, (LPARAM)smallIcon); }
+	}
+
+	//===================================================================
 	// フルスクリーン確認
 	//===================================================================
 	bool bFullScreen = false;

@@ -1,0 +1,4 @@
+// Game icon. Do not write Japanese in this file.
+// 101 = icon number. Use the same number in main.cpp.
+
+101 ICON "Project.ico"
