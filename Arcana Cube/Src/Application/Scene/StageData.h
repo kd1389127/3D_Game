@@ -214,7 +214,7 @@ static const StageData g_stageTable[] =
 		{ Math::Vector3(18, 4, 16) },					// gimmickBlockPositions
 		"Asset/Data/MapData/Stage6.csv", 2, 4,			// originCol=2, originRow=4
 		4,												// buildLimitLayers
-		32.0f,											// cageHeight
+		30.0f,											// cageHeight
 		0, Math::Vector2::Zero, Math::Vector2::Zero,	// 高く積めるエリアなし
 		Math::Vector3(58.0f, 40.0f, 45.0f),				// cageScale
 		{
@@ -285,14 +285,14 @@ static const StageData g_stageTable[] =
 	{
 		Math::Vector3(0, 0, 0), Math::Vector3(248, -2.5f, 0), 0.0f, 90.0f,
 		true,
-		{ Math::Vector3(200, 0, -24), Math::Vector3(200, 0, 24) },
+		{ Math::Vector3(180, 0, -24), Math::Vector3(180, 0, 24) },
 		Math::Vector3(216, 0, 0),
 		{ Math::Vector3(104, 4, -104), Math::Vector3(104, 52, 96) },	// Bは高台48の上
 		"Asset/Data/MapData/Stage9.csv", 4, 15,
 		5,																// 通常の建築上限
-		50.0f,															// cageHeight
+		40.0f,															// cageHeight
 		0, Math::Vector2::Zero, Math::Vector2::Zero,
-		Math::Vector3(73.0f, 57.0f, 45.0f),								// cageScale
+		Math::Vector3(73.0f, 60.0f, 45.0f),								// cageScale
 		{}, {}, {}, {},
 		{ObjectiveKind::Switches,ObjectiveKind::Goal}
 	},
@@ -310,9 +310,9 @@ static const StageData g_stageTable[] =
 		  Math::Vector3(0, 52, -328) },		// C：塔の上
 		"Asset/Data/MapData/Stage10.csv", 39, 45,
 		5,
-		50.0f,
+		40.0f,
 		0, Math::Vector2::Zero, Math::Vector2::Zero,
-		Math::Vector3(41.0f, 57.0f, 45.0f),
+		Math::Vector3(41.0f, 60.0f, 45.0f),
 		{
 			{ Math::Vector3(168, 0, -176), Math::Vector3(168, 0, -144), 3.5f },
 			{ Math::Vector3(168, 0, -80),  Math::Vector3(168, 0, -112), 3.5f },

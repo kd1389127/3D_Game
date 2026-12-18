@@ -14,8 +14,8 @@ cbuffer cbObject : register(b0)
 
 	// 12月11日自分で追加
 	// リムライト(フレネル)関連
-	float  g_RimPower;
-	float3 g_RimColor;
+	//float  g_RimPower;
+	//float3 g_RimColor;
 };
 
 // 定数バッファ(メッシュ単位)

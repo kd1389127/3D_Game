@@ -34,8 +34,8 @@ public:
 
 		// 12月11日自分で追加
 		// リムライト(フレネル)関連
-		float		  RimPower = 0.0f;
-		Math::Vector3 RimColor = { 0.3f,0.6f,1.0f };
+		/*float		  RimPower = 0.0f;
+		Math::Vector3 RimColor = { 0.3f,0.6f,1.0f };*/
 
 	};
 
@@ -149,7 +149,7 @@ public:
 
 	// 12月11日自分で追加
 	// リムライト(フレネル)設定
-	void SetRimLight(float power, const Math::Vector3* color = nullptr)
+	/*void SetRimLight(float power, const Math::Vector3* color = nullptr)
 	{
 		auto& cbObj = m_cb0_Obj.Work();
 
@@ -161,7 +161,7 @@ public:
 		}
 
 		m_dirtyCBObj = true;
-	}
+	}*/
 
 	//================================================
 	// 各定数バッファの取得

@@ -18,7 +18,7 @@ SamplerComparisonState g_ssCmp : register(s1);	// 補間用比較機能付き
 
 // 12月11日自分で追加
 // 輪郭光の最低の強さ(正面を向いた面にも弱く光を乗せる)
-static const float kRimMinRate = 0.05f;
+//static const float kRimMinRate = 0.05f;
 
 float BlinnPhong(float3 lightDir, float3 vCam, float3 normal, float specPower)
 {
@@ -265,15 +265,14 @@ float4 main(VSOutput In) : SV_Target0
 
 	// 12月11日自分で追加
 	// フレネル(リムライト)効果：輪郭を光らせる(檻の表現で使用)
-	if (g_RimPower > 0)
-	{
-		float fresnel = pow(1.0 - saturate(dot(wN, vCam)), g_RimPower);
-		fresnel = lerp(kRimMinRate, 1.0f, fresnel); // 0〜1を、kRimMinRate〜1に引き上げる
-		outColor += g_RimColor * fresnel;
-	}
+	//if (g_RimPower > 0)
+	//{
+	//	float fresnel = pow(1.0 - saturate(dot(wN, vCam)), g_RimPower);
+	//	fresnel = lerp(kRimMinRate, 1.0f, fresnel); // 0〜1を、kRimMinRate〜1に引き上げる
+	//	outColor += g_RimColor * fresnel;
+	//}
 	
-	// 12月11日自分で追加
-	// ディゾルブ輪郭発光(檻の表現で使用)
+	// ディゾルブ輪郭発光
 	if (g_dissolveValue > 0)
 	{
 		// 閾値とマスク値の差分で、縁を検出
