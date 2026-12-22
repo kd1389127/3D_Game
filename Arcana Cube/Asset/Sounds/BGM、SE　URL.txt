@@ -12,6 +12,7 @@ https://soundeffect-lab.info/sound/button/  ボタンを押す４９
 https://soundeffect-lab.info/sound/button/  ビープ音５
 https://soundeffect-lab.info/sound/button/　メニューを開く２
 https://soundeffect-lab.info/sound/various/ アスファルトの上を歩く２
+https://soundeffect-lab.info/sound/various/ 鉄の扉を閉める
 https://soundeffect-lab.info/sound/various/ 石の壁がスライドする
 https://soundeffect-lab.info/sound/anime/　 ニュースタイトル表示２
 https://soundeffect-lab.info/sound/anime/   ブウーン

@@ -42,7 +42,7 @@ private:
 	static constexpr int kCloseDelayFrames = 20;
 
 	// 開閉の音
-	static constexpr const char* kSePath     = "Asset/Sounds/SE/Gimmick/Cage.wav";
-	static constexpr float       kSeVolume   = 0.35f;
-	static constexpr float       kClosePitch = -0.3f;	// 閉じる時のピッチ(開く時は0)
+	static constexpr const char* kOpenSePath  = "Asset/Sounds/SE/Gimmick/CageOpen.wav";
+	static constexpr const char* kCloseSePath = "Asset/Sounds/SE/Gimmick/CageClose.wav";
+	static constexpr float       kSeVolume = 0.35f;
 };

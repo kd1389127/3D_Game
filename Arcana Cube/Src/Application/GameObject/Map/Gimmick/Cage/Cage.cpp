@@ -2,7 +2,9 @@
 #include "../Switch/Switch.h"
 #include "../../../Block/BlockGridManager.h"
 
-static std::shared_ptr<KdSoundInstance> s_spcageSe;	// 檻の音(全Cage共通で1つ)
+// 全Cage共通で1つずつ(複数の檻が同時に動いても重ねて鳴らさない)
+static std::shared_ptr<KdSoundInstance> s_spCageOpenSe;
+static std::shared_ptr<KdSoundInstance> s_spCageCloseSe;
 
 void Cage::Init(const std::vector<std::shared_ptr<Switch>>& switches,
 	const Math::Vector3& basePos, const Math::Vector3& scale,float maxHeight, float yawDeg)
@@ -85,29 +87,15 @@ void Cage::Update()
 	}
 	const bool isOpening = (m_closeDelay > 0);	// 待ち時間も「開いたまま」として扱う
 
-	// 開閉が始まった瞬間だけ鳴らす
+	// 開き始めた瞬間だけ鳴らす
 	if (isOpening != m_wasActive)
 	{
 		m_wasActive = isOpening;
 
-		// 檻は複数(extraCages)が同時に動くので、すでに鳴っていたら重ねて鳴らさない
-		if (!s_spcageSe || !s_spcageSe->IsPlaying())
+		if (isOpening && (!s_spCageOpenSe || !s_spCageOpenSe->IsPlaying()))
 		{
-			s_spcageSe = KdAudioManager::Instance().Play(kSePath, false);
-			if (s_spcageSe)
-			{
-				s_spcageSe->SetVolume(kSeVolume);
-
-				// 閉じる時は音を低くして、開く音と区別する
-				if (isOpening)
-				{
-					s_spcageSe->SetPitch(0.0f);
-				}
-				else
-				{
-					s_spcageSe->SetPitch(kClosePitch);
-				}
-			}
+			s_spCageOpenSe = KdAudioManager::Instance().Play(kOpenSePath, false);
+			if (s_spCageOpenSe) { s_spCageOpenSe->SetVolume(kSeVolume); }
 		}
 	}
 
@@ -122,6 +110,13 @@ void Cage::Update()
 	else if (m_currentHeight > target)
 	{
 		m_currentHeight = std::max(m_currentHeight - kCloseSpeed, target);
+
+		// 下まで閉まりきった瞬間に「バン！」
+		if (m_currentHeight <= 0.0f && (!s_spCageCloseSe || !s_spCageCloseSe->IsPlaying()))
+		{
+			s_spCageCloseSe = KdAudioManager::Instance().Play(kCloseSePath, false);
+			if (s_spCageCloseSe) { s_spCageCloseSe->SetVolume(kSeVolume); }
+		}
 	}
 
 	// 位置を動かせば、見た目も判定もついてくる
