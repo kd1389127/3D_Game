@@ -26,6 +26,9 @@ public:
 	int  GetStackCount() const { return m_stackCount; }
 	bool HasGenerated() const { return !m_generatedStacks.empty(); }
 
+	// 指定したマスにプレビューが出ているか(生成の目印を隠す判定に使う)
+	bool IsPreviewAt(const Math::Vector3& cellPos) const;
+
 private:
 
 	// 発射時の「振る」モーション

@@ -1,5 +1,6 @@
 ﻿#include "BuildMarker.h"
 #include "../../Block/BlockGridManager.h"
+#include "../../Weapon/Magicwand/Magicwand.h"
 
 void BuildMarker::Init(const Math::Vector3& pos)
 {
@@ -16,6 +17,15 @@ void BuildMarker::Init(const Math::Vector3& pos)
 
 void BuildMarker::Update()
 {
+	if (m_isDone) { return; }
+
+	// 一度でもブロックが置かれたら、目印の役目は終わり
+	if (BlockGridManager::Instance().IsOccupied(m_cellPos))
+	{
+		m_isDone = true;
+		return;
+	}
+
 	// 角度を進め続け、1周したら戻す
 	m_angle += kBlinkSpeed;
 	if (m_angle > DirectX::XM_2PI)
@@ -26,10 +36,11 @@ void BuildMarker::Update()
 
 void BuildMarker::DrawUnLit()
 {
-	if (!m_spModel) { return; }
+	if (!m_spModel || m_isDone) { return; }
 
-	// ブロックが置かれたマスには描かない(削除されたら、また出る)
-	if (BlockGridManager::Instance().IsOccupied(m_cellPos)) { return; }
+	// プレビューがこのマスに重なっている間だけ隠す
+	const auto magicwand = m_wpMagicwand.lock();
+	if (magicwand && magicwand->IsPreviewAt(m_cellPos)) { return; }
 
 	// sinは-1〜1なので、0〜1に直してから濃さにする
 	const float rate = (sinf(m_angle) + 1.0f) * 0.5f;

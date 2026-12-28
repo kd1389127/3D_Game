@@ -370,6 +370,22 @@ void Magicwand::DrawBright()
 	WeaponBase::DrawBright();
 }
 
+bool Magicwand::IsPreviewAt(const Math::Vector3& cellPos) const
+{
+	// 中心の距離が半マスより近ければ、同じマスとみなす
+	constexpr float kSameCellDistance = BlockGridManager::GridSize * 0.5f;
+
+	for (const auto& block : m_previewBlocks)
+	{
+		const float distanceSquared = (block->GetPos() - cellPos).LengthSquared();
+		if (distanceSquared < kSameCellDistance * kSameCellDistance)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void Magicwand::StartSwingAnim()
 {
 	m_fireCooldown = FireIntervalFrames;

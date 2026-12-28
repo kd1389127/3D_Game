@@ -253,6 +253,7 @@ void GameScene::Init()
 		std::shared_ptr<BuildMarker> buildMarker;
 		buildMarker = std::make_shared<BuildMarker>();
 		buildMarker->Init(markerPos);
+		buildMarker->SetMagicwand(magicwand);
 		m_objList.push_back(buildMarker);
 		m_photoHideObjs.push_back(buildMarker);	// 撮影モードでは隠す
 	}

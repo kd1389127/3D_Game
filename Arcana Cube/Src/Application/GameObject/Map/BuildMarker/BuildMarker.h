@@ -1,15 +1,18 @@
 ﻿#pragma once
+class Magicwand;
 
-// 「ここに生成してほしい」マスを、点滅する半透明ブロックで示すクラス
 class BuildMarker : public KdGameObject
 {
 public:
 	BuildMarker() {}
-	~BuildMarker() override {}
+	~BuildMarker()		override {}
 
 	void Init(const Math::Vector3& pos);
-	void Update() override;
-	void DrawUnLit() override;
+
+	void Update()		override;
+	void DrawUnLit()	override;
+
+	void SetMagicwand(const std::shared_ptr<Magicwand>& magicwand) { m_wpMagicwand = magicwand; }
 
 private:
 	static constexpr const char* kModelPath = "Asset/Models/Block/MagicBlock/MagicBlock.gltf";
@@ -21,6 +24,10 @@ private:
 
 	std::shared_ptr<KdModelData> m_spModel = nullptr;
 
+	std::weak_ptr<Magicwand>     m_wpMagicwand;			// プレビューの位置を聞く相手
+
 	Math::Vector3 m_cellPos = Math::Vector3::Zero;		// 示すマスの中心
 	float         m_angle   = 0.0f;						// 点滅用の角度
+
+	bool          m_isDone  = false;					// 一度ブロックが置かれたらtrue(もう出さない)
 };
