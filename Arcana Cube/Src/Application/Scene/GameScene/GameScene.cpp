@@ -24,6 +24,7 @@
 #include "../../GameObject/Map/MapLoader.h"
 #include "../../GameObject/Map/ExitLight/ExitLight.h"
 #include "../../GameObject/Map/Gimmick/WandPickup/WandPickup.h"
+#include "../../GameObject/Map/BuildMarker/BuildMarker.h"
 
 void GameScene::Event()
 {
@@ -244,6 +245,16 @@ void GameScene::Init()
 		BlockGridManager::Instance().AddForbiddenZone(
 			Math::Vector3(data.goalPos.x - kGoalZoneHalf, data.goalPos.y - kGoalZoneBottom, data.goalPos.z - kGoalZoneHalf),
 			Math::Vector3(data.goalPos.x + kGoalZoneHalf, data.goalPos.y + kGoalZoneHeight, data.goalPos.z + kGoalZoneHalf));
+	}
+
+	// 生成してほしいマスの目印(StageDataに座標があるステージだけ)
+	for (const Math::Vector3& markerPos : data.buildMarkers)
+	{
+		std::shared_ptr<BuildMarker> buildMarker;
+		buildMarker = std::make_shared<BuildMarker>();
+		buildMarker->Init(markerPos);
+		m_objList.push_back(buildMarker);
+		m_photoHideObjs.push_back(buildMarker);	// 撮影モードでは隠す
 	}
 
 	// リフト(このステージに設定があれば生成する。なければ何もしない)

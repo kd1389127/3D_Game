@@ -193,6 +193,9 @@
     <Filter Include="Src\Application\GameObject\Map\MapChunk">
       <UniqueIdentifier>{75ed5ec4-b650-4b63-8af3-63fac9df4fa1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\GameObject\Map\BuildMarker">
+      <UniqueIdentifier>{31d05931-5125-4b34-82cc-4664cba53c93}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -483,6 +486,9 @@
     <ClInclude Include="Src\Application\GameObject\Map\MapChunk\MapChunk.h">
       <Filter>Src\Application\GameObject\Map\MapChunk</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\Map\BuildMarker\BuildMarker.h">
+      <Filter>Src\Application\GameObject\Map\BuildMarker</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -730,6 +736,9 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Map\MapChunk\MapChunk.cpp">
       <Filter>Src\Application\GameObject\Map\MapChunk</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\Map\BuildMarker\BuildMarker.cpp">
+      <Filter>Src\Application\GameObject\Map\BuildMarker</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

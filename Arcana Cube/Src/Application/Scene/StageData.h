@@ -101,6 +101,8 @@ struct StageData
 	bool          buildOnlyNextToMap = false;						// trueなら、魔法ブロックはMapの面(1)に接したマスにしか置けない
 
 	HintKind	hint = HintKind::None;								// Hキーで出すヒント
+
+	std::vector<Math::Vector3> buildMarkers;						// 生成してほしいマス(なければ空)
 };
 
 // ステージ番号(g_stageTableの添字)。番号を直書きせず、これを使う
@@ -146,6 +148,7 @@ static const StageData g_stageTable[] =
 		Math::Vector3::Zero,
 		false,
 		HintKind::Generate,
+		{ Math::Vector3(24.0f, -4.0f, 8.0f) },		// buildMarkers(穴の向こう端、橋の1個目)
 	},
 
 	// ステージ3(スイッチ・檻・ギミックブロックの座標)
